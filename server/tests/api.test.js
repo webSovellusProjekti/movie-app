@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import app from '../src/app.js';
+import helmet from 'helmet';
 
 // Testaa /api/health reitti
 describe('health', () => {
@@ -124,5 +125,16 @@ describe('virheenkäsittely', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok' });
+  });
+});
+
+
+describe('security headers', () => {
+  it('vastauksessa on Content-Security-Policy ja nosniff', async () => {
+    const res = await request(app).get('/api/health');
+
+    expect(res.headers['content-security-policy']).toContain('cdn.jsdelivr.net');
+    expect(res.headers['content-security-policy']).toContain('image.tmdb.org');
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
   });
 });
