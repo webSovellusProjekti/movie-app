@@ -1,5 +1,5 @@
 import express from 'express';
-import { popularMovies, search, movieDetails, createReview } from '../controllers/movieController.js';
+import { popularMovies, search, movieDetails, createReview, genres } from '../controllers/movieController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
@@ -9,6 +9,9 @@ router.get('/popular', popularMovies);
 
 // Reitti elokuvien hakemiseen hakusanalla
 router.get('/search', search);
+
+// Reitti elokuvien lajien hakemiseen
+router.get('/genres', genres);
 
 // Reitti yhden elokuvan tietojen hakemiseen
 router.get('/:id', movieDetails);

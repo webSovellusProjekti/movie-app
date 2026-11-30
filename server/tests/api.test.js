@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import request from 'supertest';
 import app from '../src/app.js';
 
@@ -157,5 +157,64 @@ describe('arvostelun tarkistukset', () => {
     const res = await request(app).post('/api/movies/abc/reviews').send({ review: 'Hyvä' });
 
     expect(res.status).toBe(401);
+  });
+});
+
+describe('TMDB-virhe', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('TMDB:n virhe palauttaa 502 ja yleisen viestin', async () => {
+    process.env.VITE_TMDB_API_KEY = 'testi';
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 500 });
+
+    const res = await request(app).get('/api/movies/popular');
+
+    expect(res.status).toBe(502);
+    expect(res.body.error).toBe('Ulkoisen palvelun kutsu epäonnistui.');
+  });
+});
+
+describe('elokuvahaku, vuosi ja laji', () => {
+  it('virheellinen vuosi palauttaa 400', async () => {
+    const res = await request(app)
+      .get('/api/movies/search')
+      .query({ q: 'matrix', year: 'abcd' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Virheellinen vuosi.');
+  });
+
+  it('liian vanha vuosio palauttaa 400', async () => {
+    const res = await request(app)
+      .get('/api/movies/search')
+      .query({ q: 'matrix', year: '1700' });
+
+    expect(res.status).toBe(400);
+  });
+
+  it('ei-numerinen lajin tunniste palauttaa 400', async () => {
+    const res = await request(app)
+      .get('/api/movies/search')
+      .query({ genre: 'abc' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Virheellinen lajin tunniste.');
+  });
+
+  it('laji ja nimi yhtä aikaa palauttaa 400', async () => {
+    const res = await request(app)
+      .get('/api/movies/search')
+      .query({ genre: '28', q: 'matrix' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Käytä vain yhtä hakuehtoa kerrallaan.');
+  });
+
+  it('/genres ei jää /:id-reitin alle', async () => {
+    const res = await request(app).get('/api/movies/genres');
+
+    expect(res.status).not.toBe(400);
   });
 });
