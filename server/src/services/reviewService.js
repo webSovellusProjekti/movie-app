@@ -3,7 +3,13 @@
 import { pool } from '../db.js';
 
 // Tallentaa uuden julkisen arvostelun
-export async function createReview({ tmdbId, userId, body }) {
+export async function createReview({ tmdbId, userId, body, rating }) {
+  
+  // Tarkistetaan arvosana
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    throw new Error('Arvosanan pitää olla kokonaisluku väliltä 1–5.');
+  }
+  
   const client = await pool.connect();
 
   try {
@@ -26,8 +32,8 @@ export async function createReview({ tmdbId, userId, body }) {
     const reviewResult = await client.query(
       `INSERT INTO reviews (user_id, movie_id, rating, body, visibility)
        VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, user_id, movie_id, body, visibility, created_at`,
-      [userId, movieId, 1, body, 'public']
+       RETURNING id, user_id, movie_id, rating, body, visibility, created_at`,
+      [userId, movieId, rating, body, 'public']
     );
 
     await client.query('COMMIT');
@@ -41,4 +47,38 @@ export async function createReview({ tmdbId, userId, body }) {
   } finally {
     client.release();
   }
+}
+
+// Hakee elokuvan julkiset arvostelut
+export async function getPublicReviews(tmdbId) {
+  const result = await pool.query(
+    `SELECT
+       r.id,
+       r.user_id,
+       r.rating,
+       r.body,
+       r.created_at,
+       u.username
+     FROM reviews r
+     JOIN movies m ON r.movie_id = m.id
+     JOIN users u ON r.user_id = u.id
+     WHERE m.tmdb_id = $1
+       AND r.visibility = 'public'
+     ORDER BY r.created_at DESC`,
+    [tmdbId]
+  );
+
+  return result.rows;
+}
+
+// Poistaa käyttäjän oman arvostelun
+export async function deleteReview(reviewId, userId) {
+  const result = await pool.query(
+    `DELETE FROM reviews
+     WHERE id = $1 AND user_id = $2
+     RETURNING id`,
+    [reviewId, userId]
+  );
+
+  return result.rowCount > 0;
 }

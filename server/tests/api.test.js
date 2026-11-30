@@ -143,7 +143,7 @@ describe('security headers', () => {
 describe('arvostelun julkaisu', () => {
   it('ilman kirjautumista palauttaa 401', async () => {
     const res = await request(app)
-      .post('/api/movies/603/reviews')
+      .post('/api/reviews/603')
       .send({ rating: 5, body: 'Hyvä' });
 
     expect(res.status).toBe(401);
@@ -154,7 +154,7 @@ describe('arvostelun julkaisu', () => {
 describe('arvostelun tarkistukset', () => {
   // Kirjautumaton saa 401 ennen sisällön tarkistusta
   it('virheellinen elokuvan tunniste ilman kirjautumista palauttaa 401', async () => {
-    const res = await request(app).post('/api/movies/abc/reviews').send({ review: 'Hyvä' });
+    const res = await request(app).post('/api/reviews/abc').send({ review: 'Hyvä' });
 
     expect(res.status).toBe(401);
   });

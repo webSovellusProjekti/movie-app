@@ -75,7 +75,7 @@ export default function MovieInfo() {
     <button 
         type="button"
         className="back-button"
-        onClick={() => navigate('/')}
+        onClick={() => {navigate(-1)}}
     >
         Takaisin
     </button>
