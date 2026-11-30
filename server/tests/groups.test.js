@@ -41,6 +41,9 @@ describe('ryhmän sivu', () => {
 describe('ryhmään liittyminen', () => {
   it('ilman kirjautumista palauttaa 401', async () => {
     const res = await request(app).post('/api/groups/1/join');
+describe('ryhmästä poistuminen', () => {
+  it('ilman kirjautumista palauttaa 401', async () => {
+    const res = await request(app).delete('/api/groups/1/leave');
 
     expect(res.status).toBe(401);
     expect(res.body.error).toBe('Kirjautuminen vaaditaan.');
