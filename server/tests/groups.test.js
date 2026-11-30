@@ -38,8 +38,6 @@ describe('ryhmän sivu', () => {
   });
 });
 
-<<<<<<< HEAD
-
 describe('ryhmään liittyminen', () => {
   it('ilman kirjautumista palauttaa 401', async () => {
     const res = await request(app).post('/api/groups/1/join');
@@ -49,11 +47,6 @@ describe('ryhmään liittyminen', () => {
   });
 });
 
-=======
-describe('ryhmään liittyminen', () => {
-  it('ilman kirjautumista palauttaa 401', async () => {
-    const res = await request(app).post('/api/groups/1/join');
->>>>>>> b46f6f1b0b43931a7666af941906ea1af4875b72
 describe('ryhmästä poistuminen', () => {
   it('ilman kirjautumista palauttaa 401', async () => {
     const res = await request(app).delete('/api/groups/1/leave');
