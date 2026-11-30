@@ -42,3 +42,24 @@ export async function createReview({ tmdbId, userId, body }) {
     client.release();
   }
 }
+
+// Hakee elokuvan julkiset arvostelut
+export async function getPublicReviews(tmdbId) {
+  const result = await pool.query(
+    `SELECT
+       r.id,
+       r.rating,
+       r.body,
+       r.created_at,
+       u.username
+     FROM reviews r
+     JOIN movies m ON r.movie_id = m.id
+     JOIN users u ON r.user_id = u.id
+     WHERE m.tmdb_id = $1
+       AND r.visibility = 'public'
+     ORDER BY r.created_at DESC`,
+    [tmdbId]
+  );
+
+  return result.rows;
+}
