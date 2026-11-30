@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import app from '../src/app.js';
-import helmet from 'helmet';
 
 // Testaa /api/health reitti
 describe('health', () => {
@@ -117,7 +116,10 @@ describe('virheenkäsittely', () => {
     const res = await request(app)
       .post('/api/auth/login')
       .set('Content-Type', 'application/json')
-      .send('{username":');
+      .send('{"username":');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Virheellinen JSON.');
   });
 
   it('olemassa oleva reitti toimii edelleen', async () => {
@@ -128,13 +130,32 @@ describe('virheenkäsittely', () => {
   });
 });
 
-
-describe('security headers', () => {
+describe('turvaotsakkeet', () => {
   it('vastauksessa on Content-Security-Policy ja nosniff', async () => {
     const res = await request(app).get('/api/health');
 
     expect(res.headers['content-security-policy']).toContain('cdn.jsdelivr.net');
     expect(res.headers['content-security-policy']).toContain('image.tmdb.org');
     expect(res.headers['x-content-type-options']).toBe('nosniff');
+  });
+});
+
+describe('arvostelun julkaisu', () => {
+  it('ilman kirjautumista palauttaa 401', async () => {
+    const res = await request(app)
+      .post('/api/movies/603/reviews')
+      .send({ rating: 5, body: 'Hyvä' });
+
+    expect(res.status).toBe(401);
+    expect(res.body.error).toBe('Kirjautuminen vaaditaan.');
+  });
+});
+
+describe('arvostelun tarkistukset', () => {
+  // Kirjautumaton saa 401 ennen sisällön tarkistusta
+  it('virheellinen elokuvan tunniste ilman kirjautumista palauttaa 401', async () => {
+    const res = await request(app).post('/api/movies/abc/reviews').send({ review: 'Hyvä' });
+
+    expect(res.status).toBe(401);
   });
 });
