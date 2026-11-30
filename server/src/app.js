@@ -7,8 +7,28 @@ import { sessionMiddleware } from './config/session.js';
 import authRoutes from './routes/authRoutes.js';
 import movieRoutes from './routes/movieRoutes.js';
 import groupRoutes from './routes/groupRoutes.js';
+import helmet from 'helmet';
 
 const app = express();
+
+// Security headers ja Content-Security-Policy (CSP)
+// Sallitaan vain ne ulkoiset osoitteet, joita sivu oikeasti käyttää:
+// Bootstrap jsdeliverista ja elokuvat TMDB:ltä
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'", 'https://cdn.jsdelivr.net'],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
+        imgSrc: ["'self'", 'data:', 'https://image.tmdb.org'],
+        connectSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"]
+      }
+    }
+  })
+);
 
 app.use(cors());
 app.use(express.json());
