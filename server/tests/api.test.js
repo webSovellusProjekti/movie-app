@@ -136,5 +136,22 @@ describe('security headers', () => {
     expect(res.headers['content-security-policy']).toContain('cdn.jsdelivr.net');
     expect(res.headers['content-security-policy']).toContain('image.tmdb.org');
     expect(res.headers['x-content-type-options']).toBe('nosniff');
+describe('arvostelun julkaisu', () => {
+  it('ilman kirjautumista palauttaa 401', async () => {
+    const res = await request(app)
+      .post('/api/movies/603/reviews')
+      .send({ rating: 5, body: 'Hyvä' });
+
+    expect(res.status).toBe(401);
+    expect(res.body.error).toBe('Kirjautuminen vaaditaan.');
+  });
+});
+
+describe('arvostelun tarkistuksen', () => {
+  // Kirjautumaton saa 401 ennen sisällön tarkistusta, joten näihin tarvitaan kirjautuminen
+  it('virheellinen elokuvan tunniste ilman kirjautumista palauttaa 401', async () => {
+    const res = await request(app).post('/api/movies/abc/reviews').send({ review: 'Hyvä' });
+
+    expect(res.status).toBe(401);
   });
 });
