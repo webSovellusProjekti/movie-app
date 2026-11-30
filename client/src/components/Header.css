@@ -1,15 +1,8 @@
 #header{
     background-image: url(../assets/maisemakuva.jpg);
-    height: 472px;
+    min-height: 17.5rem;
     width: 100%;
     background-size: cover;
-    text-align: center;
-    font-size: 50px;
-    margin-bottom: 30px;
-    place-items: center;
-}
-h2 {
-    color: black;
-    text-align: center;
-    padding-top: 20px;
+    background-position: center;
+    background-repeat: no-repeat;
 }

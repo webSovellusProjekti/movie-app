@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { api } from '../services/api';
 import ReviewCard from './ReviewCard';
+import './Review.css'
 
 export default function ReviewList({ movieId, refreshKey, userId }) {
 

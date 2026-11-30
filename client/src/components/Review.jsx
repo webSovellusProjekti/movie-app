@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import ReviewForm from './ReviewForm';
 import ReviewList from './ReviewList';
 import { useAuth } from '../context/AuthProvider';
+import './Review.css'
 
 export default function Review({ movieId }) {
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import './Review.css'
 
 export default function ReviewCard({ review, isOwner, onDelete, isDeleting }) {
 
