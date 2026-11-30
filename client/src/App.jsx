@@ -12,6 +12,7 @@ import { AuthProvider } from './context/AuthProvider' //autentikointi ja auktori
 import MovieInfo from './pages/MovieInfo'
 import Groups from './pages/Groups'
 import GroupInfo from './pages/GroupInfo'
+import List from './pages/List'
 
 function App() {
 
@@ -29,6 +30,7 @@ function App() {
             <Route path="/*" exact element={<NotFound />} />
             <Route path="/ryhmat" exact element= {<Groups/>}/>
             <Route path="/ryhmat/:id" exact element= {<GroupInfo/>}/>
+            <Route path="/listat" exatc element={<List/>}/>
           </Routes>
         </div>
         <Footer />
