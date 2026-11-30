@@ -74,6 +74,12 @@ export default function Navbar() {
                 Ryhmät
                 </Link>
               </li>
+
+              <li className="nav-item">
+                <Link className="nav-link" to ="/listat">
+                Listat
+                </Link>
+              </li>
               
               <li className = "nav-item dropdown">
                 <button
