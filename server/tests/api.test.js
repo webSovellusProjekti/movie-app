@@ -130,7 +130,7 @@ describe('virheenkäsittely', () => {
   });
 });
 
-describe('turvaotsakkeet', () => {
+describe('security headers', () => {
   it('vastauksessa on Content-Security-Policy ja nosniff', async () => {
     const res = await request(app).get('/api/health');
 
