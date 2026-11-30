@@ -34,7 +34,7 @@
 /* Julkaisuvuosi */
 .movie-card p {
     margin: var(--card-text-margin);
-    font-size: var(-card-text-size);
+    font-size: var(--card-text-size);
     color: var(--color-text-secondary);
     text-align: center;
 }
