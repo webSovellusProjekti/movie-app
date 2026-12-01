@@ -9,13 +9,18 @@
     gap: 2rem;
 }
 .navbar {
-    font-size: 1.2rem;
+    font-size: var(--font-size-large);
 }
 .navbar-toggler {
     margin-left: auto;
 }
 .navbar .nav-link {
-    color: rgba(0, 0, 0, 1);
+    color: var(--color-text);
+    transition: color var(--transition-normal);
+}
+
+.navbar .nav-link:hover {
+    color: var(--color-text-secondary);
 }
 
 .navbar .dropdown {
@@ -23,21 +28,25 @@
 }
 
 .navbar .dropdown-menu {
-    min-width: 180px;
-    margin-top: 0.5rem;
-    border-radius: 8px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    min-width: 12rem;
+    margin-top: var(--spacing-small);
+    padding: var(--spacing-small) 0;
+    background-color: var(--color-surface);
+    border: var(--border-style-subtle);
+    border-radius: var(--radius-small);
+    box-shadow: var(--shadow-small);
     right: 0;
     left: auto;
 }
 
 .navbar .dropdown-item {
-    font-size: 1rem;
     padding: 0.6rem 1rem;
+    font-size: var(--font-size-medium);
+    color: var(--color-text);
 }
 
 .navbar .dropdown-item:hover {
-    background-color: rgba(245, 245, 245, 1);
+    background-color: var(--color-surface-hover);
 }
 
 .navbar-auth {

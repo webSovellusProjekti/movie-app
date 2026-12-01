@@ -1,0 +1,73 @@
+.movie-info-page {
+    width: 100%;
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 2rem 0;
+}
+
+.movie-info-top {
+    display: grid;
+    grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 2fr);
+    gap: 2.5rem;
+    align-items: start;
+}
+
+.movie-poster {
+    width: 100%;
+}
+
+.movie-poster img {
+    display: block;
+    width: 100%;
+    max-width: 25rem;
+    height: auto;
+    border-radius: var(--card-radius);
+    box-shadow: var(--shadow-small);
+}
+
+.movie-info-content h2 {
+    margin-top: 0;
+    margin-bottom: 0.5rem;
+}
+
+.movie-info-content h4 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.movie-year {
+    color: var(--color-text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+.movie-cast ul {
+    padding-left: 1.25rem;
+}
+
+.movie-cast li {
+    margin-bottom: 0.5rem;
+}
+
+.movie-reviews {
+    margin-top: 3rem;
+}
+
+.movie-info-footer {
+    margin-top: 2rem;
+}
+
+@media (max-width: 700px) {
+    .movie-info-top {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .movie-poster {
+        display: flex;
+        justify-content: center;
+    }
+
+    .movie-poster img {
+        max-width: 20rem;
+    }
+}

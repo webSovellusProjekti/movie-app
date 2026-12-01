@@ -55,14 +55,21 @@ export default function NewGroup() {
 
         <p>Ryhmän nimi</p>
         <input
+            type="text"
             value={name}
-            onChange = {(e) => setName(e.target.value)}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Nimi..."
+            rows={1}
+            maxLenght={100}    
         />
         <p>Kuvaus (vapaaehtoinen)</p>
-        <input
-            type=""
+        <textarea
+            type="text"
             value={description}
-            onChange={(e) => setDescription(e.target.value)}           
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Kirjoita kuvaus..."
+            rows={5}
+            maxLenght={5000}        
         />
 
         <div className ="visbility-container">

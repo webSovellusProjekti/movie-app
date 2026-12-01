@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { api } from '../services/api' 
 import NewGroup from '../components/NewGroup'
 import { useNavigate } from 'react-router-dom'
+import './Groups.css'
 
 export default function Groups() {
 

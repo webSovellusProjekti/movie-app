@@ -17,6 +17,7 @@ export default function Navbar() {
     try {
       await logout();
       setMenuOpen(false);
+      window.location.href = '/';
     } catch (err) {
       console.error('Uloskirjautuminen epäonnistui', err);
     }
@@ -72,6 +73,12 @@ export default function Navbar() {
               <li className="nav-item">
                 <Link className="nav-link" to ="/ryhmat">
                 Ryhmät
+                </Link>
+              </li>
+
+              <li className="nav-item">
+                <Link className="nav-link" to ="/listat">
+                Listat
                 </Link>
               </li>
               

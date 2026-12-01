@@ -143,7 +143,7 @@ describe('security headers', () => {
 describe('arvostelun julkaisu', () => {
   it('ilman kirjautumista palauttaa 401', async () => {
     const res = await request(app)
-      .post('/api/movies/603/reviews')
+      .post('/api/reviews/603')
       .send({ rating: 5, body: 'Hyvä' });
 
     expect(res.status).toBe(401);
@@ -154,7 +154,7 @@ describe('arvostelun julkaisu', () => {
 describe('arvostelun tarkistukset', () => {
   // Kirjautumaton saa 401 ennen sisällön tarkistusta
   it('virheellinen elokuvan tunniste ilman kirjautumista palauttaa 401', async () => {
-    const res = await request(app).post('/api/movies/abc/reviews').send({ review: 'Hyvä' });
+    const res = await request(app).post('/api/reviews/abc').send({ review: 'Hyvä' });
 
     expect(res.status).toBe(401);
   });
@@ -216,5 +216,19 @@ describe('elokuvahaku, vuosi ja laji', () => {
     const res = await request(app).get('/api/movies/genres');
 
     expect(res.status).not.toBe(400);
+  });
+});
+
+describe('arvostelun muokkaus ja poisto', () => {
+  it('muokkaus ilman kirjautumista palauttaa 401', async () => {
+    const res = await request(app).put('/api/reviews/603').send({ review: 'Hyvä' });
+
+    expect(res.status).toBe(401);
+  });
+
+  it('poisto ilman kirjautumista palauttaa 401', async () => {
+    const res = await request(app).delete('/api/reviews/1');
+
+    expect(res.status).toBe(401);
   });
 });

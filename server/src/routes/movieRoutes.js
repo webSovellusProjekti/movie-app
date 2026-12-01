@@ -1,6 +1,5 @@
 import express from 'express';
-import { popularMovies, search, movieDetails, createReview, genres } from '../controllers/movieController.js';
-import { requireAuth } from '../middleware/authMiddleware.js';
+import { popularMovies, search, genres, movieDetails } from '../controllers/movieController.js';
 
 const router = express.Router();
 
@@ -13,10 +12,7 @@ router.get('/search', search);
 // Reitti elokuvien lajien hakemiseen
 router.get('/genres', genres);
 
-// Reitti yhden elokuvan tietojen hakemiseen
+// Reitti yhden elokuvan tietojen hakemiseen, tämän pitää olla viimeisenä
 router.get('/:id', movieDetails);
-
-// Reitti elokuvan arvostelun julkaisulle
-router.post('/:id/reviews', requireAuth, createReview);
 
 export default router;
