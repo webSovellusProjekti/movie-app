@@ -88,7 +88,6 @@ export default function ReviewList({ movieId, refreshKey, userId }) {
 
   return (
     <div className="review-list">
-        <h3>Arvostelut</h3>
 
         {reviews.length === 0 ? (
             <p>Elokuvalla ei ole vielä arvosteluja.</p>

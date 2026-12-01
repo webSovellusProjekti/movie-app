@@ -2,12 +2,15 @@ import React from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react';
 import { api } from '../services/api'; //api-funktion käyttämiseen
+import { useAuth } from '../context/AuthProvider'
 import Review from '../components/Review'
 import './MovieInfo.css'
 
 export default function MovieInfo() {
 
     const navigate = useNavigate();
+
+    const {user} = useAuth();
 
     //Saadaan id tunniste Url:osoitteesta
     const { id } = useParams();
@@ -79,13 +82,11 @@ export default function MovieInfo() {
 
                 </div>
             </div>
-
-            {/* Arvostelut */}
+            
             <div className="movie-reviews">
                 <Review movieId={id} />
             </div>
-
-            {/* Takaisin */}
+                
             <div className="movie-info-footer">
                 <button
                     type="button"

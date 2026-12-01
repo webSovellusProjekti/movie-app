@@ -17,6 +17,7 @@ export default function Navbar() {
     try {
       await logout();
       setMenuOpen(false);
+      window.location.href = '/';
     } catch (err) {
       console.error('Uloskirjautuminen epäonnistui', err);
     }

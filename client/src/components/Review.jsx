@@ -21,10 +21,12 @@ export default function Review({ movieId }) {
             <h2>Arvostelut</h2>
 
             {/* Uuden arvostelun julkaiseminen */}
-            <ReviewForm 
-                movieId={movieId} 
-                onReviewCreated={handleReviewCreated}
-            />
+            {user && (
+                <ReviewForm 
+                    movieId={movieId} 
+                    onReviewCreated={handleReviewCreated}
+                />
+            )}
 
             {/* Julkaistujen arvosteluiden näyttäminen */}
             <ReviewList 
