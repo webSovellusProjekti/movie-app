@@ -1,6 +1,7 @@
 import React from 'react';
+import './Review.css'
 
-export default function ReviewCard({ review, isOwner, onDelete, isDeleting }) {
+export default function ReviewCard({ review, isOwner, onDelete, isDeleting, onEdit }) {
 
     // Muutetaan julkaisupäivä suomalaiseen muotoon
     const reviewDate = new Date(review.created_at).toLocaleDateString('fi-FI');
@@ -29,16 +30,25 @@ export default function ReviewCard({ review, isOwner, onDelete, isDeleting }) {
             {/* Arvostelun sisältö */}
             <p>{review.body}</p>
 
-            {/* Poistopainike vain omalle arvostelulle */}
+            {/* Poistopainike ja editointi vain omalle arvostelulle */}
             {isOwner && (
-                <button
-                    type="button"
-                    className="delete-review-button"
-                    onClick={() => onDelete(review.id)}
-                    disabled={isDeleting}
-                >
-                    {isDeleting ? "Poistetaan..." : "Poista arvostelu"}
-                </button>
+                <div className="review-actions">
+                    <button
+                        type="button"
+                        onClick={() => onEdit(review)}
+                    >
+                        Muokkaa
+                    </button>
+
+                    <button
+                        type="button"
+                        className="delete-review-button"
+                        onClick={() => onDelete(review.id)}
+                        disabled={isDeleting}
+                    >
+                        {isDeleting ? "Poistetaan..." : "Poista arvostelu"}
+                    </button>
+                </div>
             )}
 
         </div>

@@ -2,12 +2,15 @@ import React from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react';
 import { api } from '../services/api'; //api-funktion käyttämiseen
+import { useAuth } from '../context/AuthProvider'
 import Review from '../components/Review'
-
+import './MovieInfo.css'
 
 export default function MovieInfo() {
 
     const navigate = useNavigate();
+
+    const {user} = useAuth();
 
     //Saadaan id tunniste Url:osoitteesta
     const { id } = useParams();
@@ -28,7 +31,7 @@ export default function MovieInfo() {
 
             //tallennetaan tietoihin elokuvan henkilötiedot ja näyttelijät ja jos ei löydy niin tyhjä taulukko
             setActors(data.movie.credits.cast ?? []);
-        }
+        } 
         //Käynnistetään haku, kun sivu latautuu
         fetchMovie();
 
@@ -40,46 +43,60 @@ export default function MovieInfo() {
     }
     
   return (
-    <div>
-        <h3>{movie.title}</h3>
+    <div className="movie-info-page">
 
-        <img
-            src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
-            alt={movie.title}
-        />
+            {/* Elokuvan tiedot */}
+            <div className="movie-info-top">
 
-        <h4>Elokuvan kuvaus</h4>
-        <p>{movie.overview}</p>
+                {/* Juliste */}
+                <div className="movie-poster">
+                    <img
+                        src={`https://image.tmdb.org/t/p/w500${movie.poster_path}`}
+                        alt={movie.title}
+                    />
+                </div>
 
-    <div>
-        
-        {/* Julkaisuvuosi */}
-        <p>{movie.release_date?.substring(0, 4)}</p>
-    </div>
+                {/* Kuvaus ja muut tiedot */}
+                <div className="movie-info-content">
 
-    <div>
-        <h4>Näyttelijät</h4>
-        <h4>{movie.actors}</h4>
-        {/* Otetaan näyttelijät 1-10 ja laitetaan mappiin */}
-        {actors.slice(0, 10).map((actor) => ( 
-            // Asetetaan jokaiselle riville yksi näyttelijä
-            <li key={actor.id}>
-                {/* Näytetään näyttelijän nimi ja hänen esittämänsä hahmo */}
-                {actor.name} – {actor.character} 
-            </li>
-        ))}
-    </div>
+                    <h2>{movie.title}</h2>
 
-    <Review movieId={id} />
+                    <p className="movie-year">
+                        {movie.release_date?.substring(0, 4)}
+                    </p>
 
-    <button 
-        type="button"
-        className="back-button"
-        onClick={() => {navigate(-1)}}
-    >
-        Takaisin
-    </button>
-    
-    </div>
+                    <h4>Elokuvan kuvaus</h4>
+                    <p>{movie.overview || 'Kuvausta ei ole saatavilla.'}</p>
+
+                    <div className="movie-cast">
+                        <h4>Näyttelijät</h4>
+
+                        <ul>
+                            {actors.slice(0, 10).map((actor) => (
+                                <li key={actor.id}>
+                                    {actor.name} – {actor.character}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+            
+            <div className="movie-reviews">
+                <Review movieId={id} />
+            </div>
+                
+            <div className="movie-info-footer">
+                <button
+                    type="button"
+                    className="back-button"
+                    onClick={() => navigate(-1)}
+                >
+                    Takaisin
+                </button>
+            </div>
+
+        </div>
   )
 }

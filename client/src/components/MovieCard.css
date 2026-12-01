@@ -6,11 +6,12 @@
     min-width: 0;
     text-decoration: none;
     color: inherit;
-    background-color: rgba(255, 255, 255, 1);
-    border: 1px solid rgb(0, 0, 0);
-    border-radius: 1rem;
+    background-color: var(--card-background);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
     overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform var(--transition-normal),
+                box-shadow var(--transition-normal);
 }
 
 /* Elokuvan juliste */
@@ -19,34 +20,28 @@
     width: 100%;
     aspect-ratio: 2 / 3;
     object-fit: contain;
-    background-color: rgba(238, 238, 238, 1);
+    background-color: var(--color-image-background);
 }
 
 /* Elokuvan nimi */
 .movie-card h3 {
-    margin: 12px 10px 5px;
-    font-size: 1rem;
+    margin: var(--card-title-margin);
+    font-size: var(--card-title-size);
     text-align: center;
     overflow-wrap: anywhere;
 }
 
 /* Julkaisuvuosi */
 .movie-card p {
-    margin: 0 10px 12px;
-    font-size: 0.9rem;
-    color: rgba(85, 85, 85, 1);
+    margin: var(--card-text-margin);
+    font-size: var(--card-text-size);
+    color: var(--color-text-secondary);
     text-align: center;
 }
 
 /* Hiiren ollessa kortin päällä */
 .movie-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    transform: var(--hover-lift);
+    box-shadow: var(--card-hover-shadow);
     cursor: pointer;
-}
-
-/* Näppäimistöllä navigointi */
-.movie-card:focus-visible {
-    outline: 3px solid rgba(216, 107, 165, 1);
-    outline-offset: 3px;
 }

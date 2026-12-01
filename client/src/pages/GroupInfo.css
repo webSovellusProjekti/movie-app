@@ -1,0 +1,28 @@
+/* Ryhmä sivu */
+.group-page {
+    display: grid;
+    place-items: center;
+    grid-template-columns: repeat(2, 1fr);
+    padding: 2rem 1rem;
+    background-color: var(--color-background);
+}
+
+/* ryhmä ja lista */
+.group-container,
+.list-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 32rem;
+    padding: 2rem;
+    background-color: var(--card-background);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
+}
+
+/* Responsiivisuus */
+@media (max-width: 700px) {
+    .group-page {
+        grid-template-columns: 1fr;
+    }
+}

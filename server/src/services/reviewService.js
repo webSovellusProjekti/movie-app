@@ -82,3 +82,16 @@ export async function deleteReview(reviewId, userId) {
 
   return result.rowCount > 0;
 }
+
+// Päivittää käyttäjän oman arvostelun
+export async function updateReview(reviewId, userId, body, rating) {
+  const result = await pool.query(
+    `UPDATE reviews
+     SET rating = $1, body = $2
+     WHERE id = $3 AND user_id = $4
+     RETURNING id, user_id, movie_id, rating, body, visibility, created_at`,
+    [rating, body, reviewId, userId]
+  );
+
+  return result.rows[0] || null;
+}

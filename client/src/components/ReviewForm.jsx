@@ -1,7 +1,8 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { api } from '../services/api'
+import './Review.css'
 
-export default function ReviewForm({ movieId, onReviewCreated }) {
+export default function ReviewForm({ movieId, onReviewCreated, reviewToEdit, onCancelEdit }) {
 
     // Voi kirjoittaa input laatikkoon arvostelun
     const [formData, setFormData] = useState({
@@ -17,6 +18,15 @@ export default function ReviewForm({ movieId, onReviewCreated }) {
 
     // Tallennuksen tila
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    useEffect(() => {
+        if (reviewToEdit) {
+            setFormData({
+                review: reviewToEdit.body || "",
+                rating: reviewToEdit.rating
+            })
+        }
+    }, [reviewToEdit])
 
     // Tallennetaan syötetty teksti
     const handleChange = (event) => {
@@ -68,6 +78,21 @@ export default function ReviewForm({ movieId, onReviewCreated }) {
         setSuccess("");
     }
 
+    // Peruutetaan arvostelun kirjoittaminen tai muokkaaminen
+    const handleCancel = () => {
+        setFormData({
+            review: "",
+            rating: 0
+        });
+
+        setError("");
+        setSuccess("");
+
+        if (reviewToEdit) {
+            onCancelEdit?.();
+        }
+    };
+
     // Arvostelun julkaisu
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -99,24 +124,43 @@ export default function ReviewForm({ movieId, onReviewCreated }) {
             setIsSubmitting(true);
 
             // Lähetetään arvostelu backendille
-            await api(`/reviews/${movieId}`,{
-                method: 'POST',
-                body: JSON.stringify({
-                    review: formData.review.trim(),
-                    rating: formData.rating
+            if (reviewToEdit) {
+                // Päivitetään olemassa olevaa arvostelua
+                await api(`/reviews/${reviewToEdit.id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({
+                        review: formData.review.trim(),
+                        rating: formData.rating
+                    })
                 })
-            });
+            } else {
+                // Luodaan uusi arvostelu
+                await api(`/reviews/${movieId}`,{
+                    method: 'POST',
+                    body: JSON.stringify({
+                        review: formData.review.trim(),
+                        rating: formData.rating
+                    })
+                });
+            }
+
+             // Ilmoitetaan Review-komponentille onnistuneesta julkaisusta
+            onReviewCreated?.();
 
             // Tyhjennetään tekstikenttä onnistuneen julkaisun jälkeen
-            setFormData({
-                review: "",
-                rating: 0
-            });
-
-            setSuccess("Arvostelu julkaistiin onnistuneesti");
-
-            // Ilmoitetaan Review-komponentille onnistuneesta julkaisusta
-            onReviewCreated?.();
+            if (reviewToEdit) {
+                onCancelEdit?.();
+                setFormData({
+                    review: "",
+                    rating: 0
+                });
+            } else {
+                setFormData({
+                    review: "",
+                    rating: 0
+                });
+                setSuccess("Arvostelu julkaistiin onnistuneesti");
+            }
 
         } catch (err) {
             setError(err.message || "Arvostelun julkaiseminen epäonnistui.");
@@ -141,7 +185,7 @@ export default function ReviewForm({ movieId, onReviewCreated }) {
 
   return (
     <div className="review-card">
-        <h3>Kirjoita arvostelu</h3>
+        <h3>{reviewToEdit ? "Muokkaa arvostelua" : "Kirjoita arvostelu"}</h3>
 
         <form className="review-form" onSubmit={handleSubmit}>
             <textarea
@@ -190,7 +234,15 @@ export default function ReviewForm({ movieId, onReviewCreated }) {
             {/* Julkinen vai yksityinen */}
 
             <button type="submit" disabled={isSubmitting}>
-                {isSubmitting ? "Julkaistaan..." : "Julkaise"}
+                {isSubmitting ? "Tallennetaan..." : reviewToEdit ? "Tallenna muutokset" : "Julkaise"}
+            </button>
+
+            <button
+                type="button"
+                onClick={handleCancel}
+                disabled={isSubmitting}
+            >
+                Peruuta
             </button>
         </form>
     </div>

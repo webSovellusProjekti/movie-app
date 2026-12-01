@@ -2,22 +2,21 @@
     display: grid;
     place-items: center;
     padding: 2rem 1rem;
-    background-color: rgba(255, 255, 255, 1);
+    background-color: var(--color-background);
 }
 
 .auth-card{
-    box-sizing: border-box;
     width: 100%;
     max-width: 32rem;
     padding: 2rem;
-    background-color: rgba(255, 255, 255, 1);
-    border: 1px solid rgb(0, 0, 0);
-    border-radius: 1rem;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    background-color: var(--card-background);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    box-shadow: var(--card-shadow);
 }
 
 .auth-page h2{
-    font-size: 2rem;
+    font-size: var(--font-size-h2);
     text-align: center;
     overflow-wrap: anywhere;
     margin-top: 0;
@@ -31,19 +30,18 @@
 }
 
 .auth-form label {
-    font-weight: 600;
-    font-size: 1rem;
-    color: rgb(37, 37, 37);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-medium);
+    color: var(--color-text);
 }
 
 .auth-form input {
-    box-sizing: border-box;
     width: 100%;
-    padding: 0.7rem;
-    border: 1px solid rgba(0, 0, 0, 0.5);
-    border-radius: 1rem;
-    font-size: 1rem;
-    background-color: rgba(255, 255, 255, 1);
+    padding: var(--input-padding);
+    border: var(--input-border);
+    border-radius: var(--input-radius);
+    font-size: var(--font-size-medium);
+    background-color: var(--input-background);
 }
 
 
@@ -52,9 +50,9 @@
     display: flex;
     align-items: center;
     width: 100%;
-    border: 1px solid rgba(0, 0, 0, 0.5);
-    border-radius: 1rem;
-    background-color: white;
+    border: var(--input-border);
+    border-radius: var(--input-radius);
+    background-color: var(--input-background);
     overflow: hidden;
 }
 
@@ -70,14 +68,15 @@
     margin: 0;
     padding: 0.5rem 0.7rem;
     border: none;
-    background-color: rgb(234, 234, 234);
+    border-radius: 0;
+    background-color: var(--color-gray-light);
     cursor: pointer;
     white-space: nowrap;
     align-self: stretch;
 }
 
 .password-toggle:hover {
-    background-color: rgb(210, 210, 210);
+    background-color: var(--color-gray-medium);
 }
 
 .password-requirements {
@@ -86,15 +85,15 @@
 
 .auth-form .password-requirements-title {
     text-align: left;
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin: 0 0 0.4rem 0;
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
+    margin: 0 0 0.5rem 0;
 }
 
 .password-requirements ul {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.4rem 0.75rem;
+    gap: 0.5rem;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -103,19 +102,19 @@
 .password-requirements li {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    font-size: 0.8rem;
-    color: rgb(0, 0, 0);
+    gap: 0.5rem;
+    font-size: var(--font-size-small);
+    color: var(--color-text);
 }
 
 .password-requirements li::before {
     content: "○";
-    font-size: 0.9rem;
-    font-weight: bold;
+    font-size: var(--font-size-medium);
+    font-weight: var(--font-weight-bold);
 }
 
 .password-requirements li.valid {
-    color: rgb(38, 155, 88);
+    color: var(--color-success);
 }
 
 .password-requirements li.valid::before {
@@ -127,41 +126,41 @@
     padding-bottom: 0.25rem;
     margin-top: 0.5rem;
     margin-bottom: 0.5rem;
-    border: 1px solid rgba(0, 0, 0, 0.5);
-    border-radius: 1rem;
-    background-color: rgba(234, 234, 234);
-    font-size: 1.2rem;
-    font-weight: 600;
+    border: var(--button-border);
+    border-radius: var(--button-radius);
+    background-color: var(--button-background);
+    font-size: var(--font-size-large);
+    font-weight: var(--font-weight-bold);
     cursor: pointer;
-    transition: background-color 0.2s ease;
+    transition: background-color var(--transition-normal);
 }
 
 .auth-form button[type="submit"]:hover {
-    background-color: rgba(0, 0, 0, 0.25);
+    background-color: var(--button-background-hover);
 }
 
 .error-message {
-    color: rgb(253, 0, 0);
-    font-size: 0.9rem;
-    font-weight: 600;
+    color: var(--color-error);
+    font-size: var(--font-size-small);
+    font-weight: car(--font-weight-bold);
     margin: 0;
 }
 
 .success-message {
-    color: rgba(0, 0, 0);
-    font-size: 0.9rem;
-    font-weight: 600;
+    color: var(--color-text);
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-bold);
     margin: 0;
 }
 
 .auth-form p {
     text-align: center;
-    font-size: 0.9rem;
+    font-size: var(--font-size-small);
 }
 
 .auth-form a {
-    color: rgb(0, 0, 0, 0.5);
-    font-weight: 600;
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-bold);
 }
 
 @media (max-width: 480px) {

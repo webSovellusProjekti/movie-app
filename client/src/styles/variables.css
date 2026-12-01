@@ -1,0 +1,130 @@
+
+:root {
+
+    /* =================================
+       COLORS
+    ================================= */
+
+    /* Base colors */
+    --color-black: rgb(0, 0, 0);
+    --color-white: rgb(255, 255, 255);
+
+    /* Gray */
+    --color-gray-light: rgb(245, 245, 245);
+    --color-gray-medium: rgb(210, 210, 210);
+    --color-gray-dark: rgb(85, 85, 85);
+
+    /* Backgrounds */
+    --color-background: var(--color-white);
+    --color-surface: var(--color-white);
+    --color-surface-hover: var(--color-gray-light);
+
+    /* Text */
+    --color-text: var(--color-black);
+    --color-text-secondary: var(--color-gray-dark);
+
+    /* Borders */
+    --color-border: var(--color-black);
+    --color-border-subtle: rgba(0, 0, 0, 0.5);
+
+    /* Feedback */
+    --color-success: rgb(38, 155, 88);
+    --color-error: rgb(253, 0, 0);
+
+
+    /* =================================
+       TYPOGRAPHY
+    ================================= */
+
+    --font-heading: system-ui, sans-serif;
+    --font-body: system-ui, sans-serif;
+
+    --font-size-small: 0.75rem;
+    --font-size-medium: 1rem;
+    --font-size-large: 1.25rem;
+    --font-size-h1: 2.5rem;
+    --font-size-h2: 2rem;
+    --font-size-h3: 1.5rem;
+
+    --font-weight-normal: 400;
+    --font-weight-bold: 600;
+
+
+    /* =================================
+       SPACING
+    ================================= */
+
+    --spacing-small: 0.5rem;
+    --spacing-medium: 1rem;
+
+
+    /* =================================
+       BORDERS & RADIUS
+    ================================= */
+
+    --border-width: 1px;
+    --border-style: var(--border-width) solid var(--color-border);
+    --border-style-subtle: var(--border-width) solid var(--color-border-subtle);
+
+    --radius-small: 0.5rem;
+    --radius-large: 1rem;
+
+
+    /* =================================
+       SHADOWS
+    ================================= */
+
+    --shadow-small: 0 0.25rem 0.625rem rgba(0, 0, 0, 0.1);
+    --shadow-large: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.25);
+
+
+    /* =================================
+       TRANSITIONS
+    ================================= */
+
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.2s ease;
+
+
+    /* =================================
+       INPUTS
+    ================================= */
+
+    --input-background: var(--color-white);
+    --input-text: var(--color-text);
+    --input-border: var(--border-style-subtle);
+    --input-border-focus: var(--border-width) solid var(--color-gray-dark);
+    --input-radius: var(--radius-large);
+    --input-padding: 0.7rem;
+
+
+    /* =================================
+       BUTTONS
+    ================================= */
+
+    --button-background: var(--color-gray-light);
+    --button-background-hover: var(--color-gray-medium);
+    --button-text: var(--color-text);
+    --button-border: var(--border-style-subtle);
+    --button-radius: var(--radius-large);
+    --button-padding: 0.65rem 1.2rem;
+
+
+    /* =================================
+       CARDS
+    ================================= */
+
+    --card-background: var(--color-white);
+    --card-border: var(--border-style);
+    --card-radius: var(--radius-large);
+    --card-shadow: var(--shadow-large);
+    --card-hover-shadow: var(--shadow-large);
+
+    /* Card title */
+    --card-title-size: var(--font-size-medium);
+    --card-title-margin: 0.75rem 0.5rem 0.25rem;
+
+    /* Card text */
+    --card-text-size: var(--font-size-small);
+    --card-text-margin: 0 0.5rem 0.75rem;
+}
