@@ -1,4 +1,4 @@
-import { createReview as saveReview, getPublicReviews, deleteReview as removeReview } from '../services/reviewService.js';
+import { createReview as saveReview, getPublicReviews, deleteReview as removeReview, updateReview as editReview } from '../services/reviewService.js';
 
 // Tallentaa käyttäjän julkisen arvostelun
 export async function createReview(req, res) {
@@ -132,6 +132,78 @@ export async function deleteReview(req, res) {
 
     return res.status(500).json({
       error: 'Arvostelun poistaminen epäonnistui.'
+    });
+  }
+}
+
+// Päivitetään olemassa oleva arvostelu
+export const updateReview = async (req, res) => {
+  const { id } = req.params;
+  const { review, rating } = req.body;
+
+  // Tarkistetaan arvostelun tunniste
+  if (!/^\d+$/.test(id) || Number(id) <= 0) {
+    return res.status(400).json({
+      error: 'Virheellinen arvostelun tunniste.'
+    });
+  }
+
+  // Tarkistetaan arvosana
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({
+      error: 'Arvosanan pitää olla kokonaisluku väliltä 1–5.'
+    });
+  }
+
+  // Tarkistetaan arvostelun sisältö
+  if (typeof review !== 'string' || !review.trim()) {
+    return res.status(400).json({
+      error: 'Arvostelu ei voi olla tyhjä.'
+    });
+  }
+
+  if (review.length > 5000) {
+    return res.status(400).json({
+      error: 'Arvostelu voi sisältää enintään 5000 merkkiä.'
+    });
+  }
+
+  if (/<[^>]*>/.test(review)) {
+    return res.status(400).json({
+      error: 'Arvostelu ei voi sisältää HTML-tageja.'
+    });
+  }
+
+  if (/(https?:\/\/|www\.)/i.test(review)) {
+    return res.status(400).json({
+      error: 'Arvostelu ei voi sisältää linkkejä.'
+    });
+  }
+
+  try {
+    const updatedReview = await editReview(
+      Number(id),
+      req.session.user.id,
+      review.trim(),
+      rating
+    );
+
+    if (!updatedReview) {
+      return res.status(404).json({
+        error: 'Arvostelua ei löytynyt tai sinulla ei ole oikeutta muokata sitä.'
+      });
+    }
+
+    return res.status(200).json({
+      message: 'Arvostelu päivitettiin onnistuneesti.',
+      review: updatedReview
+    });
+
+  } catch (err) {
+    console.error('Updating review failed:', err);
+
+    return res.status(500).json({
+      error: 'Arvostelun päivittäminen epäonnistui.'
     });
   }
 }

@@ -3,7 +3,7 @@ import { api } from '../services/api';
 import ReviewCard from './ReviewCard';
 import './Review.css'
 
-export default function ReviewList({ movieId, refreshKey, userId }) {
+export default function ReviewList({ movieId, refreshKey, userId, onEdit }) {
 
     // Haetut arvostelut
     const [reviews, setReviews] = useState([]);
@@ -19,7 +19,7 @@ export default function ReviewList({ movieId, refreshKey, userId }) {
 
     // Poistetaan arvostelua
     const [deletingReviewId, setDeletingReviewId] = useState(null);
-
+    
     // Haetaan elokuvan julkiset arvostelut
     useEffect(() => {
         const fetchReviews = async () => {
@@ -101,6 +101,7 @@ export default function ReviewList({ movieId, refreshKey, userId }) {
                         String(review.user_id) === String(userId)}
                     onDelete={handleDelete}
                     isDeleting={deletingReviewId === review.id}
+                    onEdit={onEdit}
                 />
             ))
         )}

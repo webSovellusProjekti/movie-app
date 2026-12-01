@@ -10,6 +10,8 @@ export default function Review({ movieId }) {
     const [refreshKey, setRefreshKey] = useState(0);
     const { user } = useAuth();
 
+    const [editingReview, setEditingReview] = useState(null);
+
     // Kutsutaan, kun uusi arvostelu on julkaistu
     const handleReviewCreated = () => {
         setRefreshKey(prev => prev +1);
@@ -25,6 +27,8 @@ export default function Review({ movieId }) {
                 <ReviewForm 
                     movieId={movieId} 
                     onReviewCreated={handleReviewCreated}
+                    reviewToEdit={editingReview}
+                    onCancelEdit={() => setEditingReview(null)}
                 />
             )}
 
@@ -33,6 +37,7 @@ export default function Review({ movieId }) {
                 movieId={movieId} 
                 refreshKey={refreshKey}
                 userId={user?.id}
+                onEdit={setEditingReview}
             />
 
         </section>
