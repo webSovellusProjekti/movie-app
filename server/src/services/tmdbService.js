@@ -185,16 +185,29 @@ export async function searchMoviesByDirector(name) {
 }
 
 // Hakee elokuvan lajin (genre-tunnisteen) ja valinnaisen vuoden perusteella
-export async function searchMoviesByGenre(genreId, year) {
+export async function searchMoviesByGenre(genreName, year) {
   const apiKey = process.env.VITE_TMDB_API_KEY;
 
   if (!apiKey) {
     throw new Error('VITE_TMDB_API_KEY puuttuu');
   }
 
+  const genres = await getGenres();
+
+  const genre = genres.find(
+    (item) =>
+      item.name.toLocaleLowerCase('fi-FI') ===
+      String(genreName).trim().toLocaleLowerCase('fi-FI')
+  );
+
+  // Jos hakusana ei vastaa mitään lajityyppiä, palautetaan tyhjä lista
+  if (!genre) {
+    return [];
+  }
+
   const params = new URLSearchParams({
     api_key: apiKey,
-    with_genres: String(genreId),
+    with_genres: String(genre.id),
     sort_by: 'popularity.desc',
     language: 'fi-FI'
   });
