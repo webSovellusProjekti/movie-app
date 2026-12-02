@@ -86,6 +86,21 @@ app.use((err, req, res, next) => {
     });
   }
 
+  // Ulkoisen rajapinnan (TMDB) virhe
+  if (err.name === 'UpstreamError') {
+    console.error('Upstream error:', err.message);
+    return res.status(502).json({
+      error: 'Ulkoisen palvelun kutsu epäonnistui.'
+    });
+  }
+
+  // Uniikkirikkomus tietokannassa (esim. sama arvostelu kahdesti)
+  if (err.code === '23505') {
+    return res.status(409).json({
+      error: 'Tieto on jo olemassa.'
+    });
+  }
+
   // Todellinen virhe kirjataan palvelimen lokiin, selaimelle ei kerrota yksityiskohtia
   console.error('Unhandled error:', err);
 

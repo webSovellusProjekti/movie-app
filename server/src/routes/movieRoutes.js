@@ -1,5 +1,5 @@
 import express from 'express';
-import { popularMovies, search, movieDetails } from '../controllers/movieController.js';
+import { popularMovies, search, genres, movieDetails } from '../controllers/movieController.js';
 
 const router = express.Router();
 
@@ -9,7 +9,10 @@ router.get('/popular', popularMovies);
 // Reitti elokuvien hakemiseen hakusanalla
 router.get('/search', search);
 
-// Reitti yhden elokuvan tietojen hakemiseen
+// Reitti elokuvien lajien hakemiseen
+router.get('/genres', genres);
+
+// Reitti yhden elokuvan tietojen hakemiseen, tämän pitää olla viimeisenä
 router.get('/:id', movieDetails);
 
 export default router;
