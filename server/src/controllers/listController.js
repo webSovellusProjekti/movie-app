@@ -1,7 +1,7 @@
 // Vastaanottaa listoihin liittyvät HTTP-pyynnöt
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
 
-import { createList, getUserLists } from '../services/listService.js';
+import { createList, getUserLists, movieAddition } from '../services/listService.js';
 
 const VISIBILITIES = ['public', 'private'];
 
@@ -52,4 +52,49 @@ export async function list(req, res) {
   const lists = await getUserLists(req.session.user.id);
 
   return res.status(200).json({ lists });
+}
+
+
+// Elokuvan lisääminen
+export async function addition(req, res) {
+  const { id } = req.params;
+  const { movieId } = req.body;
+
+  // Tarkistetaan, että listan tunniste on numero
+  if (!/^\d+$/.test(id)) {
+    return res.status(404).json({
+      error: 'Virheellinen listan tunniste.'
+    });
+  }
+
+  // Tarkistetaan elokuvan tunniste
+  if (!movieId || !/^\d+$/.test(String(movieId))) {
+    return res.status(400).json({
+      error: 'Elokuvan tunniste puuttuu.'
+    });
+  }
+
+  const result = await movieAddition({
+    listId: id,
+    movieId,
+    userId: req.session.user.id
+  });
+
+  // Listaa ei ole tai se on yksityinen
+  if (result.notFound) {
+    return res.status(404).json({
+      error: 'Listaa ei löytynyt.'
+    });
+  }
+
+  // Elokuva on jo listalla
+  if (result.alreadyMember) {
+    return res.status(409).json({
+      error: 'Elokuva on lisätty listalle.'
+    });
+  }
+
+  return res.status(201).json({
+    message: 'Elokuva lisättiin listalle.'
+  });
 }

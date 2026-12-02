@@ -7,6 +7,7 @@ import { sessionMiddleware } from './config/session.js';
 import authRoutes from './routes/authRoutes.js';
 import movieRoutes from './routes/movieRoutes.js';
 import groupRoutes from './routes/groupRoutes.js';
+import reviewRoutes from './routes/reviewRoutes.js';
 import helmet from 'helmet';
 import listRoutes from './routes/listRoutes.js'
 
@@ -41,6 +42,7 @@ app.use('/api/auth', authRoutes); // autentikointi routet
 app.use('/api/movies', movieRoutes); // elokuvien routet
 app.use('/api/groups', groupRoutes); // ryhmien routet
 app.use('/api/lists', listRoutes); // listojen routet
+app.use('/api/reviews', reviewRoutes); // arvosteluiden routet
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
@@ -83,6 +85,21 @@ app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({
       error: 'Virheellinen JSON.'
+    });
+  }
+
+  // Ulkoisen rajapinnan (TMDB) virhe
+  if (err.name === 'UpstreamError') {
+    console.error('Upstream error:', err.message);
+    return res.status(502).json({
+      error: 'Ulkoisen palvelun kutsu epäonnistui.'
+    });
+  }
+
+  // Uniikkirikkomus tietokannassa (esim. sama arvostelu kahdesti)
+  if (err.code === '23505') {
+    return res.status(409).json({
+      error: 'Tieto on jo olemassa.'
     });
   }
 

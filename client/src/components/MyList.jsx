@@ -35,6 +35,21 @@ export default function MyList() {
         fetchLists()
     }, [])
 
+    const deleteList = async () => {
+        try {
+            await api(`/lists/${id}`,{
+                method:'DELETE'
+            });
+           
+            // Päivitetään näkymä ilman sivun uudelleenlatausta
+            setLists(lists.filter(list => list.id !== id));
+
+        } catch (error) {
+            console.error('Listan poistaminen onnistui', error);
+            alert(error.message)
+        }
+    } 
+
 
   return (
     <div>
@@ -47,7 +62,11 @@ export default function MyList() {
                 <div 
                     key={list.id}>
                     <h3>{list.name}</h3>
-                    <p>{list.visibility}</p>
+                    <p>{list.visibility== 'public' ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}</p>
+                    
+                    <button onClick={() => deleteList(list.id)}>
+                        Poista lista
+                    </button>
                 </div>
             ))
         )}

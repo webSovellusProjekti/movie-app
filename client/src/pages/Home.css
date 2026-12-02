@@ -1,0 +1,44 @@
+/* HOME PAGE */
+.search-container {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+/* HEADINGS */
+.search-container h2 {
+    margin-bottom: 1rem;
+}
+
+.search-container h5 {
+    margin-bottom: 1rem;
+    color: var(--color-text-secondary);
+}
+
+/* MOVIE GRID */
+.movies-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 5rem;
+    margin: 5rem;
+}
+
+/* PAGINATION */
+.pages {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin: 3rem 0;
+}
+
+.pages span {
+    font-size: var(--font-size-medium);
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .movies-container {
+        margin: 2rem 1rem;
+        gap: 2rem;
+    }
+}

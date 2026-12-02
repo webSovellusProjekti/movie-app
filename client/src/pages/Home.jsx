@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import MovieCard from '../components/MovieCard'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../services/api' //api-funktion käyttämiseen
+import './Home.css'
 
 export default function Home() {
   //Tuodaan elokuvien tiedot, yksi kerrallaan
