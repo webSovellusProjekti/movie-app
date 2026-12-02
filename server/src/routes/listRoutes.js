@@ -1,9 +1,13 @@
 import express from 'express'
-import Lists from '../controllers/listController.js'
+import { list, create } from '../controllers/listController.js'
 import { requireAuth } from '../middleware/authMiddleware.js'
 
 const router = express.Router()
 
-router.get('/', requireAuth, Lists)
+// Ryhmän luonti, vaatii kirjautumisen
+router.post('/', requireAuth, create);
+
+//Listojen tiedot, vaatii kirjautumisen
+router.get('/', requireAuth, list)
 
 export default router

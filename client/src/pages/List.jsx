@@ -5,7 +5,7 @@ import MyList from '../components/MyList'
 import { api } from '../services/api' //api-funktion käyttämiseen
 import { useAuth } from '../context/AuthProvider' //Kirjautumissivun tarkistukseen
 import { useNavigate } from 'react-router-dom'
-
+import NewList from '../components/NewList'
 
 export default function List() {
 
@@ -21,11 +21,17 @@ export default function List() {
     //Tarkisteaan tilamuuttujan arvo ja vaihdetaan se päinvastaiseksi
     const [showMovies, setShowMovies] = useState(false);
 
-    //Valitut elokuvat tallentuu
-    const [selectedMovies,setSelectedMovies] = useState([]);
-
     //Tarkistetaan kirjautuminen
     const { user } = useAuth();
+
+    // Käyttäjän omat listat
+    const [userLists, setUserLists] = useState([])
+    
+    // Valittava elokuva
+    const [showListSelection, setShowListSelection] = useState(false)
+
+    // Listavalinnan näyttäminen
+    const [movieToAdd, setMovieToAdd] = useState(null)
 
     const navigate = useNavigate();
 
@@ -87,35 +93,52 @@ export default function List() {
         setShowMovies(false)
         }
     }
+    
+    // Avataan listavalinta
+    async function openListSelection(movie) {
+        try {
+            const data = await api('/lists')
 
-    //Elokuvan lisääminen valittuihin
-    async function addMovies(movie){
-        // Tarkistetaan, onko elokuva jo listalla
-        const alreadyAdded = selectedMovies.some(
-            item => item.id === movie.id
-        )
+            console.log('Haetut listat:', data.lists)
 
-        // Jos elokuva löytyy jo, ei lisätä uudelleen
-        if (alreadyAdded) {
-            return
+            setUserLists(data.lists ?? [])
+            setMovieToAdd(movie)
+            setShowListSelection(true)
+
+        } catch (error) {
+            console.error('Listojen haku epäonnistui:', error)
         }
-
-        // Lisätään uusi elokuva listalle
-        setSelectedMovies([...selectedMovies, movie])
-        console.log("Lisäys onnistui")
     }
 
-//Tallennetaan tiedot movies tilaan
-//   useEffect(() => {
-//     fetchMovies();
-//     }, []); 
+    // Tallennetaan elokuva valittuun listaan
+    async function saveMovieToList(listId) {
+        try {
+            await api(`/lists/${listId}/movies`, {
+                method: 'POST',
+                body: JSON.stringify({
+                movieId: movieToAdd.id,
+                title: movieToAdd.title,
+                posterPath: movieToAdd.poster_path,
+                releaseDate: movieToAdd.release_date
+                })
+            })
 
-    
+            setShowListSelection(false)
+            setMovieToAdd(null)
+
+            console.log('Elokuva lisätty listalle!')
+        } catch (error) {
+            console.error('Elokuvan lisääminen epäonnistui:', error)
+        }
+    }
+
 
   return (
     <div>
+        <MyList/>
 
         {/* enter painikkeen toimivuus */}
+        <h3>Hae elokuvia</h3>
         <form onSubmit={(e) => {
             e.preventDefault();
             searchMovies();
@@ -130,7 +153,29 @@ export default function List() {
 
             <button type="submit">Hae</button>
         </form>
-              
+
+        {showListSelection && movieToAdd && (
+        <div>
+            <h3>Lisää elokuva listalle: {movieToAdd.title}</h3>
+
+            {userLists.map((list) => (
+                <button 
+                    key={list.id} 
+                    type="button"
+                    onClick={() => saveMovieToList(list.id)}
+                    >
+                    {list.name}
+                </button>
+            ))}
+        
+            <button
+                type="button"
+                onClick={() => setShowListSelection(false)}
+        >
+                Peruuta
+            </button>
+        </div>
+    )}    
         <div className="movies-container">
               
             {/* Haetaan elokuvien tiedot */}  
@@ -138,14 +183,13 @@ export default function List() {
                 <MovieCard 
                 key={movie.id} 
                 movie={movie}
-                onAdd={addMovies}
+                onAdd={openListSelection}
                 isLoggedIn={!!user}
                 />
             ))}
       
         </div>
-
-    <MyList/>
+    <NewList/>
 
     </div>
     

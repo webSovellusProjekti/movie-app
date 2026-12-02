@@ -3,10 +3,14 @@ import { useAuth } from '../context/AuthProvider' //Kirjautumissivun tarkistukse
 import MovieCard from '../components/MovieCard'
 import { api } from '../services/api'
 import { useState, useEffect } from 'react'
+import NewList from '../components/NewList'
 
 export default function MyList() {
-    //Tilamuuttuja listaan
+    //Tilamuuttuja listahakuun
     const [lists, setLists] = useState([]);
+
+    //Haetaan tietoja
+    const [searchTerm, setSearchTerm] = useState('');
 
     //Listan kuvaukseen
     const [description, setDescription] = useState('')
@@ -16,8 +20,6 @@ export default function MyList() {
     
     //Onnistuminen
     const [success, setSuccess]= useState("");
-
-    
 
     //Näytetään listat
     useEffect(() => {
@@ -36,14 +38,16 @@ export default function MyList() {
 
   return (
     <div>
-        <h3>Lista</h3>
+        <h3>Listat</h3>
 
         {lists.length === 0 ? (
             <p>Et ole vielä luonut listoja.</p>
         ) : (
             lists.map((list) => (
-                <div key={list.id}>
+                <div 
+                    key={list.id}>
                     <h3>{list.name}</h3>
+                    <p>{list.visibility}</p>
                 </div>
             ))
         )}
