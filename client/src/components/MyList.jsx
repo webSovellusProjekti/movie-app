@@ -5,9 +5,21 @@ import { api } from '../services/api'
 import { useState, useEffect } from 'react'
 
 export default function MyList() {
+    //Tilamuuttuja listaan
+    const [lists, setLists] = useState([]);
 
-    const [lists, setLists] = useState([])
+    //Listan kuvaukseen
+    const [description, setDescription] = useState('')
+    
+    //Virheilmoitus
+    const [error, setError]= useState("");
+    
+    //Onnistuminen
+    const [success, setSuccess]= useState("");
 
+    
+
+    //Näytetään listat
     useEffect(() => {
         async function fetchLists() {
             try {

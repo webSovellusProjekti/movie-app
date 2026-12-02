@@ -1,4 +1,4 @@
-import pool from '../db/db.js'
+import { pool } from '../db.js';
 
 // Luodaan käyttäjälle uusi lista
 export async function createList({ name, type, visibility, userId }) {
