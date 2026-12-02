@@ -54,11 +54,20 @@ Istuntotaulu `user_sessions` on mukana `schema.sql`-tiedostossa. Lisäksi `conne
 | POST | /api/auth/login | Kirjautuminen | ei |
 | GET | /api/auth/me | Kirjautuneen käyttäjän tiedot | kyllä |
 | POST | /api/auth/logout | Uloskirjautuminen | kyllä |
+| DELETE | /api/auth/account | Käyttäjätilin poisto | kyllä |
 | GET | /api/movies/popular | Suositut elokuvat (TMDB) | ei |
-| GET | /api/movies/search?q= | Elokuvahaku nimellä (TMDB) | ei |
+| GET | /api/movies/search | Elokuvahaku (TMDB). Yksi pääehto: q (nimi), actor, director tai genre (lajin tunniste). Valinnainen year (q ja genre) | ei |
+| GET | /api/movies/genres | Elokuvalajit (TMDB) | ei |
 | GET | /api/movies/:id | Elokuvan tiedot ja näyttelijät (TMDB) | ei |
+| POST | /api/reviews/:id | Arvostelun julkaisu elokuvalle | kyllä |
+| GET | /api/reviews/:id | Elokuvan julkiset arvostelut | ei |
+| PUT | /api/reviews/:id | Oman arvostelun muokkaus | kyllä |
+| DELETE | /api/reviews/:reviewId | Oman arvostelun poisto | kyllä |
 | POST | /api/groups | Ryhmän luonti, luoja tulee ylläpitäjäksi | kyllä |
 | GET | /api/groups | Ryhmien listaus: julkiset ryhmät ja ne yksityiset, joiden jäsen käyttäjä on | kyllä |
+| GET | /api/groups/:id | Ryhmän tiedot, jäsenlista vain jäsenille, yksityinen ryhmä ulkopuoliselle 404 | kyllä |
+| POST | /api/groups/:id/join | Liittyminen julkiseen ryhmään | kyllä |
+| DELETE | /api/groups/:id/leave | Ryhmästä poistuminen | kyllä |
 
 ## Tietoturva
 
@@ -67,6 +76,8 @@ Istuntotaulu `user_sessions` on mukana `schema.sql`-tiedostossa. Lisäksi `conne
 - Istuntoeväste: `httpOnly`, `sameSite: lax`, `secure` tuotannossa. App Servicen proxyn takia `trust proxy` on käytössä.
 - Salaisuudet (tietokanta, `SESSION_SECRET`, TMDB-avain) ovat ympäristömuuttujissa. `.env` ei mene GitHubiin. TMDB-kutsut tehdään palvelimelta, joten avain ei päädy selaimeen itsessään.
 - Ei vielä toteutettu: kirjautumisen ja rekisteröinnin rate limiting (S2), CSP (S3), kaksivaiheinen tunnistautuminen (S4).
+- Security headers ja Content-Security-Policy (helmet): sallitaan vain oma osoite, Bootstrap (cdn.jsdelivr.net) ja TMDB:n julisteet (image.tmdb.org). Tyyleille sallitaan unsafe-inline.
+- Keskitetty virheenkäsittely (app.js): tuntematon /api-osoite palauttaa JSON 404, virheellinen JSON 400, TMDB-virheet 502 ja muut käsittelemättömät virheet 500 ilman sisäisiä tietoja.
 
 ## Käyttöönotto
 
