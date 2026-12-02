@@ -12,9 +12,6 @@ export default function Home() {
   //Tyhjä hakurivi
   const [movies, setMovies] = useState([])
 
-  //näyttelijähaku
-  const [searchType, setSearchType] = useState('q')
-
   //Tarkisteaan tilamuuttujan arvo ja vaihdetaan se päinvastaiseksi
   const [showMovies, setShowMovies] = useState(false);
 
@@ -60,20 +57,16 @@ export default function Home() {
         const search = encodeURIComponent(searchTerm.trim())
 
         // Haetaan elokuvat elokuvan nimellä ja näyttelijän nimellä
-        const [titleData, actorData] = await Promise.all([
-            api(`/movies/search?q=${search}`),
-            api(`/movies/search?actor=${search}`)
+        const conditions = await Promise.all([
+          api(`/movies/search?q=${search}`),
+          api(`/movies/search?actor=${search}`),
+          api(`/movies/search?director=${search}`),
+          api(`/movies/search?genre=${search}`)
         ])
-        
-        // Yhdistetään molempien hakujen tulokset
-        const combinedMovies = [
-            ...(titleData.movies ?? []),
-            ...(actorData.movies ?? [])
-        ]
 
         // Poistetaan mahdolliset päällekkäiset elokuvat ID:n perusteella
         const uniqueMovies = [
-            ...new Map(combinedMovies.map(movie => [movie.id, movie])).values()
+            ...new Map(conditions.flatMap(result => result.movies).map(movie => [movie.id, movie])).values()
         ]
 
         setMovies(uniqueMovies)

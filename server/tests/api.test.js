@@ -194,15 +194,6 @@ describe('elokuvahaku, vuosi ja laji', () => {
     expect(res.status).toBe(400);
   });
 
-  it('ei-numerinen lajin tunniste palauttaa 400', async () => {
-    const res = await request(app)
-      .get('/api/movies/search')
-      .query({ genre: 'abc' });
-
-    expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Virheellinen lajin tunniste.');
-  });
-
   it('laji ja nimi yhtä aikaa palauttaa 400', async () => {
     const res = await request(app)
       .get('/api/movies/search')
