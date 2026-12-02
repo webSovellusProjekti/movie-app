@@ -1,8 +1,10 @@
 import React from 'react'
 import { useState, useEffect } from 'react'
 import MovieCard from '../components/MovieCard'
+import MyList from '../components/MyList'
 import { api } from '../services/api' //api-funktion käyttämiseen
 import { useAuth } from '../context/AuthProvider' //Kirjautumissivun tarkistukseen
+import { useNavigate } from 'react-router-dom'
 
 
 export default function List() {
@@ -24,6 +26,8 @@ export default function List() {
 
     //Tarkistetaan kirjautuminen
     const { user } = useAuth();
+
+    const navigate = useNavigate();
 
     //Haetaan elokuvien tiedot Backendin kautta
     async function fetchMovies() {
@@ -141,6 +145,9 @@ export default function List() {
       
         </div>
 
+    <MyList/>
+
     </div>
+    
   )
 }

@@ -9,6 +9,7 @@ import movieRoutes from './routes/movieRoutes.js';
 import groupRoutes from './routes/groupRoutes.js';
 import helmet from 'helmet';
 
+
 const app = express();
 
 // Security headers ja Content-Security-Policy (CSP)
