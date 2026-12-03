@@ -82,14 +82,14 @@ export async function getMovieDetails(id) {
   }
 
   if (!response.ok) {
-    throw new Error('TMDB-pyyntö epäonnistui: ${response.status}');
+    throw new Error(`TMDB-pyyntö epäonnistui: ${response.status}`);
   }
 
   return response.json();
 }
 
 // Hakee elokuvia näyttelijän nimellä: ensin henkilö, sitten elokuvat
-export async function searchMoviesByActor(name) {
+export async function searchMoviesByActor(name, year) {
   const apiKey = process.env.VITE_TMDB_API_KEY;
 
   if (!apiKey) {
@@ -125,6 +125,10 @@ export async function searchMoviesByActor(name) {
     language: 'fi-FI'
   });
 
+  if (year) {
+    movieParams.set('primary_release_year', String(year));
+  }
+
   const movieResponse = await fetch(`${TMDB_BASE_URL}/discover/movie?${movieParams}`);
 
   if (!movieResponse.ok) {
@@ -136,7 +140,7 @@ export async function searchMoviesByActor(name) {
 }
 
 // Hakee elokuvia ohjaajan nimellä: ensin henkilö, sitten hänen ohjatut elokuvat
-export async function searchMoviesByDirector(name) {
+export async function searchMoviesByDirector(name, year) {
   const apiKey = process.env.VITE_TMDB_API_KEY;
 
   if (!apiKey) {
@@ -179,9 +183,12 @@ export async function searchMoviesByDirector(name) {
 
   const credits = await creditsResponse.json();
 
-  return (credits.crew ?? [])
+  const movies = (credits.crew ?? [])
     .filter((movie) => movie.job === 'Director')
+    .filter((movie) => !year || movie.release_date?.startsWith(String(year)))
     .sort((a, b) => b.popularity - a.popularity);
+
+  return movies;
 }
 
 // Hakee elokuvan lajin (genre-tunnisteen) ja valinnaisen vuoden perusteella
@@ -226,6 +233,31 @@ export async function searchMoviesByGenre(genreName, year) {
   return data.results ?? [];
 }
 
+// Hakee elokuvia pelkän vuoden perusteella
+export async function searchMoviesByYear(year) {
+  const apiKey = process.env.VITE_TMDB_API_KEY;
+
+  if (!apiKey) {
+    throw new Error('VITE_TMDB_API_KEY puuttuu');
+  }
+
+  const params = new URLSearchParams({
+    api_key: apiKey,
+    primary_release_year: String(year),
+    sort_by: 'popularity.desc',
+    language: 'fi-FI'
+  });
+
+  const response = await fetch(`${TMDB_BASE_URL}/discover/movie?${params}`);
+
+  if (!response.ok) {
+    throw new UpstreamError(`TMDB-pyyntö epäonnistui: ${response.status}`);
+  }
+
+  const data = await response.json();
+  return data.results ?? [];
+}
+
 // Hakee elokuvalajien listan (tunniste ja nimi)
 export async function getGenres() {
   const apiKey = process.env.VITE_TMDB_API_KEY;
@@ -238,7 +270,7 @@ export async function getGenres() {
   const response = await fetch(`${TMDB_BASE_URL}/genre/movie/list?${params}`);
 
   if (!response.ok) {
-    throw new UpstreamError(`TMDB-pyyntl epäonnistui: ${response.status}`);
+    throw new UpstreamError(`TMDB-pyyntö epäonnistui: ${response.status}`);
   }
 
   const data = await response.json();
