@@ -18,14 +18,14 @@ describe('elokuvahaku', () => {
     const res = await request(app).get('/api/movies/search');
 
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Hakusana puuttuu.');
+    expect(res.body.error).toBe('Hakusana tai vuosi puuttuu.');
   });
 
   it('tyhjällä hakusanalla palauttaa 400', async () => {
     const res = await request(app).get('/api/movies/search').query({ q: '   ' });
 
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Hakusana puuttuu.');
+    expect(res.body.error).toBe('Hakusana tai vuosi puuttuu.');
   });
 });
 
@@ -78,7 +78,7 @@ describe('elokuvan tiedot', () => {
     const res = await request(app).get('/api/movies/search');
 
     expect(res.status).toBe(400);
-    expect(res.body.error).toBe('Hakusana puuttuu.');
+    expect(res.body.error).toBe('Hakusana tai vuosi puuttuu.');
   });
 });
 
