@@ -71,3 +71,10 @@ Tila-sarake: läpäisty = ajettu ja toimi, ei testattu = ei vielä ajettu.
 | T14 | POST /api/groups ilman kirjautumista palauttaa 401 | automaattinen (Supertest) | paikallinen | läpäisty |
 | T15 | POST /api/groups kirjautuneena palauttaa 201 ja tyhjällä nimellä 400 | manuaalinen | paikallinen | läpäisty |
 | T16 | Ryhmän luoja tulee ryhmän admin-jäseneksi (group_members) | manuaalinen | paikallinen | läpäisty |
+| T17 | Ryhmien kulku kahdella käyttäjällä: listaus, yksityisen ryhmän näkyvyys (ulkopuolinen saa 404), jäsenlista ja sähköpostit eivät näy ulkopuoliselle, liittyminen julkiseen ryhmään ja 409 toisella kerralla, yksityiseen ryhmään ei voi liittyä | automaattinen (Supertest, groupflows.test.js) | paikallinen, CI | läpäisty |
+| T18 | Ryhmän listaus, sivu, liittyminen ja poistuminen ilman kirjautumista palauttavat 401 | automaattinen (Supertest) | paikallinen, CI | läpäisty |
+| T19 | Hakuehtojen tarkistus: kaksi pääehtoa yhtä aikaa 400, liian pitkä hakusana 400, virheellinen vuosi 400, ei-numeerinen lajin tunniste 400 | automaattinen (Supertest) | paikallinen, CI | läpäisty |
+| T20 | Haku ohjaajalla (director=christopher nolan) palauttaa Nolanin elokuvia, tuntematon nimi palauttaa tyhjän listan | manuaalinen | paikallinen | läpäisty |
+| T21 | Virheenkäsittely: tuntematon /api-osoite palauttaa JSON 404, virheellinen JSON palauttaa 400, TMDB:n virhe palauttaa 502 (fetch mockattu) | automaattinen (Supertest) | paikallinen, CI | läpäisty |
+| T22 | Turvaotsakkeet: Content-Security-Policy sisältää cdn.jsdelivr.net ja image.tmdb.org, X-Content-Type-Options on nosniff | automaattinen (Supertest) | paikallinen, CI | läpäisty |
+| T23 | Arvostelureitit (julkaisu, muokkaus, poisto) ilman kirjautumista palauttavat 401 | automaattinen (Supertest) | paikallinen, CI | läpäisty |

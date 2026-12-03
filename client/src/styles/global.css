@@ -1,0 +1,149 @@
+
+/* =================================
+   GLOBAL STYLES
+================================= */
+
+/* Box sizing */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+
+/* =================================
+   BODY & PAGE
+================================= */
+
+html,
+body,
+#root {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    background-color: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--font-size-medium);
+}
+
+/* Sivun rakenne */
+#root {
+    min-height: 100vh;
+}
+
+.App {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+#container {
+    flex: 1;
+}
+
+/* =================================
+   HEADINGS
+================================= */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-bold);
+}
+
+h1 {
+    font-size: var(--font-size-h1);
+}
+
+h2 {
+    font-size: var(--font-size-h2);
+}
+
+h3 {
+    font-size: var(--font-size-h3);
+}
+
+
+/* =================================
+   TEXT
+================================= */
+
+p {
+    color: var(--color-text);
+    font-size: var(--font-size-medium);
+}
+
+small {
+    font-size: var(--font-size-small);
+}
+
+a {
+    color: var(--color-text);
+}
+
+
+/* =================================
+   FORM ELEMENTS
+================================= */
+
+input,
+textarea,
+select {
+    font-family: var(--font-body);
+    font-size: var(--font-size-medium);
+    color: var(--input-text);
+    background-color: var(--input-background);
+    border: var(--input-border);
+    border-radius: var(--input-radius);
+    padding: var(--input-padding);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border: var(--input-border-focus);
+    outline: none;
+}
+
+
+/* =================================
+   BUTTONS
+================================= */
+
+button {
+    font-family: var(--font-body);
+    color: var(--button-text);
+    background-color: var(--button-background);
+    border: var(--button-border);
+    border-radius: var(--button-radius);
+    padding: var(--button-padding);
+    cursor: pointer;
+    transition: background-color var(--transition-normal);
+}
+
+button:hover:not(:disabled) {
+    background-color: var(--button-background-hover);
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+
+/* =================================
+   FOCUS
+================================= */
+
+:focus-visible {
+    outline: 2px solid var(--color-gray-dark);
+    outline-offset: 2px;
+}

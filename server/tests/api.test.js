@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import request from 'supertest';
 import app from '../src/app.js';
 
@@ -143,7 +143,7 @@ describe('security headers', () => {
 describe('arvostelun julkaisu', () => {
   it('ilman kirjautumista palauttaa 401', async () => {
     const res = await request(app)
-      .post('/api/movies/603/reviews')
+      .post('/api/reviews/603')
       .send({ rating: 5, body: 'Hyvä' });
 
     expect(res.status).toBe(401);
@@ -154,7 +154,71 @@ describe('arvostelun julkaisu', () => {
 describe('arvostelun tarkistukset', () => {
   // Kirjautumaton saa 401 ennen sisällön tarkistusta
   it('virheellinen elokuvan tunniste ilman kirjautumista palauttaa 401', async () => {
-    const res = await request(app).post('/api/movies/abc/reviews').send({ review: 'Hyvä' });
+    const res = await request(app).post('/api/reviews/abc').send({ review: 'Hyvä' });
+
+    expect(res.status).toBe(401);
+  });
+});
+
+describe('TMDB-virhe', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('TMDB:n virhe palauttaa 502 ja yleisen viestin', async () => {
+    process.env.VITE_TMDB_API_KEY = 'testi';
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: false, status: 500 });
+
+    const res = await request(app).get('/api/movies/popular');
+
+    expect(res.status).toBe(502);
+    expect(res.body.error).toBe('Ulkoisen palvelun kutsu epäonnistui.');
+  });
+});
+
+describe('elokuvahaku, vuosi ja laji', () => {
+  it('virheellinen vuosi palauttaa 400', async () => {
+    const res = await request(app)
+      .get('/api/movies/search')
+      .query({ q: 'matrix', year: 'abcd' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Virheellinen vuosi.');
+  });
+
+  it('liian vanha vuosio palauttaa 400', async () => {
+    const res = await request(app)
+      .get('/api/movies/search')
+      .query({ q: 'matrix', year: '1700' });
+
+    expect(res.status).toBe(400);
+  });
+
+  it('laji ja nimi yhtä aikaa palauttaa 400', async () => {
+    const res = await request(app)
+      .get('/api/movies/search')
+      .query({ genre: '28', q: 'matrix' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('Käytä vain yhtä hakuehtoa kerrallaan.');
+  });
+
+  it('/genres ei jää /:id-reitin alle', async () => {
+    const res = await request(app).get('/api/movies/genres');
+
+    expect(res.status).not.toBe(400);
+  });
+});
+
+describe('arvostelun muokkaus ja poisto', () => {
+  it('muokkaus ilman kirjautumista palauttaa 401', async () => {
+    const res = await request(app).put('/api/reviews/603').send({ review: 'Hyvä' });
+
+    expect(res.status).toBe(401);
+  });
+
+  it('poisto ilman kirjautumista palauttaa 401', async () => {
+    const res = await request(app).delete('/api/reviews/1');
 
     expect(res.status).toBe(401);
   });

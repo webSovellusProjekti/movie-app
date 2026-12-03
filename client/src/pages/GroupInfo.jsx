@@ -2,6 +2,7 @@ import React from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react';
 import { api } from '../services/api';
+import './GroupInfo.css'
 
 export default function GroupInfo() {
     
