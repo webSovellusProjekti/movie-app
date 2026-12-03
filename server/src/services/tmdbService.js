@@ -58,7 +58,16 @@ export async function searchMovies(query, year) {
   }
 
   const data = await response.json();
-  return data.results ?? [];
+  const movies = data.results ?? [];
+
+  // Jos vuosi on valittu, palautetaan vain kyseisen vuoden elokuvat
+  if (year) {
+    return movies.filter(movie =>
+      movie.release_date?.startsWith(String(year))
+    )
+  }
+
+  return movies;
 }
 
 // Hakee yhden elokuvan iedot ja näyttelijät TMDB API:sta

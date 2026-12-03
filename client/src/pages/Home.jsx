@@ -7,6 +7,9 @@ import './Home.css'
 export default function Home() {
   //Tuodaan elokuvien tiedot, yksi kerrallaan
   const [searchTerm, setSearchTerm] = useState('')
+  
+  // Valittu hakutyyppi
+  const [selectedType, setSelectedType] = useState('all')
 
   // Valittu julkaisuvuosi
   const [selectedYear, setSelectedYear] = useState('')
@@ -64,34 +67,40 @@ export default function Home() {
     }
 
     try {
+        // Muodostetaan hakupyynnön parametrit
+        const params = new URLSearchParams();
+
         // Jos hakusana on tyhjä, haetaan pelkän vuoden perusteella
         if (!search) {
-          const params = new URLSearchParams()
-          params.set('year', year)
-
+          params.set('year', year);
           const data = await api(`/movies/search?${params}`)
           setMovies(data.movies ?? [])
           setCurrentPage(1)
           return
         }
 
-        // Haetaan elokuvat kaikilla neljällä hakutavalla
-        const searchParams = new URLSearchParams()
-
-        if (year) {
-          searchParams.set('year', year)
+        if (selectedType === 'title') {
+          params.set('q', search);
+        } else {
+          params.set(selectedType, search)
         }
 
-        const yearQuery = searchParams.toString()
-        const encodedSearch = encodeURIComponent(search)
+        if (year) {
+          params.set('year', year)
+        }
 
-        // Haetaan elokuvat elokuvan nimellä ja näyttelijän nimellä
-        const conditions = await Promise.all([
-          api(`/movies/search?q=${encodedSearch}${yearQuery ? `&${yearQuery}` : ''}`),
-          api(`/movies/search?actor=${encodedSearch}${yearQuery ? `&${yearQuery}` : ''}`),
-          api(`/movies/search?director=${encodedSearch}${yearQuery ? `&${yearQuery}` : ''}`),
-          api(`/movies/search?genre=${encodedSearch}${yearQuery ? `&${yearQuery}` : ''}`)
-        ])
+        // Jos valitaan kaikki hakutyypit, suoritetaan neljä hakua
+        if (selectedType === 'all') {
+          const yearQuery = year ? `&year=${year}` : '';
+          const encodedSearch = encodeURIComponent(search)
+
+          // Haetaan elokuvat elokuvan nimellä ja näyttelijän nimellä
+          const conditions = await Promise.all([
+            api(`/movies/search?q=${encodedSearch}${yearQuery}`),
+            api(`/movies/search?actor=${encodedSearch}${yearQuery}`),
+            api(`/movies/search?director=${encodedSearch}${yearQuery}`),
+            api(`/movies/search?genre=${encodedSearch}${yearQuery}`)
+          ])
 
         // Poistetaan mahdolliset päällekkäiset elokuvat ID:n perusteella
         const uniqueMovies = [
@@ -99,7 +108,13 @@ export default function Home() {
         ]
 
         setMovies(uniqueMovies)
-        setCurrentPage(1)
+      } else {
+        // Suoritetaan vain valitun hakutyypin mukainen haku
+        const data = await api(`/movies/search?${params}`);
+        setMovies(data.movies ?? []);
+      }
+
+      setCurrentPage(1);
 
     } catch (error) { //Virhetilanteessa tulee tyhjä
         console.error('Elokuvien haku epäonnistui:', error)
@@ -131,7 +146,19 @@ export default function Home() {
           value={searchTerm}
           // Tallennetaan hakusana searchTerm tilaan
           onChange={(e) => setSearchTerm(e.target.value)}
-        /> 
+        />
+        
+        {/* Hakutyyppi valikko */}
+        <select
+          value={selectedType}
+          onChange={(e) => setSelectedType(e.target.value)}
+        >
+          <option value ="all">Kaikki hakutyypit</option>
+          <option value="title">Elokuvan nimi</option>
+          <option value="actor">Näyttelijä</option>
+          <option value="director">Ohjaaja</option>
+          <option value="genre">Kategoria</option>
+        </select>
 
         {/* Vuosivalikko */}
         <select
