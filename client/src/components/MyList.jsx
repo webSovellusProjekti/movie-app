@@ -8,25 +8,30 @@ import NewList from '../components/NewList'
 export default function MyList() {
     //Tilamuuttuja listahakuun
     const [lists, setLists] = useState([]);
-
-    //Haetaan tietoja
-    const [searchTerm, setSearchTerm] = useState('');
-
-    //Listan kuvaukseen
-    const [description, setDescription] = useState('')
     
-    //Virheilmoitus
-    const [error, setError]= useState("");
-    
-    //Onnistuminen
-    const [success, setSuccess]= useState("");
+    //Listojen elokuvat
+    const [listMovies, setListMovies] = useState({})
 
-    //Näytetään listat
+    // Haetaan listat ja niiden elokuvat
     useEffect(() => {
         async function fetchLists() {
             try {
                 const data = await api('/lists')
-                setLists(data.lists ?? [])
+                const userLists = data.lists ?? []
+
+                setLists(userLists)
+
+                // Haetaan jokaisen listan elokuvat
+                const movieResults = await Promise.all(
+                    userLists.map(async (list) => {
+                        const movieData = await api(`/lists/${list.id}/movies`)
+
+                        return [list.id, movieData.movies ?? []]
+                    })
+                )
+
+                setListMovies(Object.fromEntries(movieResults))
+
             } catch (error) {
                 console.error('Listojen haku epäonnistui:', error)
             }
@@ -41,8 +46,8 @@ export default function MyList() {
                 method:'DELETE'
             });
            
-            // Päivitetään näkymä ilman sivun uudelleenlatausta
-            setLists(lists.filter(list => list.id !== id));
+        // Päivitetään näkymä ilman sivun uudelleenlatausta
+        setLists(lists.filter(list => list.id !== id));
 
         } catch (error) {
             console.error('Listan poistaminen onnistui', error);
@@ -62,11 +67,32 @@ export default function MyList() {
                 <div 
                     key={list.id}>
                     <h3>{list.name}</h3>
-                    <p>{list.visibility== 'public' ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}</p>
+
+                    {/* Näytetään elokuvat */}
+                    <div className="list-container">
+                        {(listMovies[list.id] ?? []).length === 0 ? (
+                            <p>Listalla ei ole vielä elokuvia.</p>
+                        ) : (
+                            listMovies[list.id].map(movie => (
+                                <MovieCard
+                                    key={movie.tmdb_id}
+                                    movie={{
+                                        id:movie.tmdb_id
+                                    }}
+                                />
+                            ))
+                        )}
+                    </div>
+
+                    <p>{list.visibility== 'public'
+                        ? 'Julkinen ryhmä'
+                        : 'Yksityinen ryhmä'}
+                    </p>
                     
                     <button onClick={() => deleteList(list.id)}>
                         Poista lista
                     </button>
+
                 </div>
             ))
         )}
