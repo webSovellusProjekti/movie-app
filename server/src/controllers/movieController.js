@@ -36,11 +36,6 @@ export async function search(req, res) {
     return res.status(400).json({ error: 'Hakusana on liian pitkä.' });
   }
 
-  // Lajin tunniste on pelkkä numero
-  if (isGenre && !/^\d+$/.test(value.trim())) {
-    return res.status(400).json({ error: 'Virheellinen lajin tunniste.' });
-  }
-
   // Vuosi on valinnainen: nelinumeroinen, 1888 - ensi Vuosi
   let yearValue;
   if (year !== undefined) {
