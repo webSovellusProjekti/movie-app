@@ -1,21 +1,32 @@
 import React from 'react'
 import { useState, useEffect } from 'react'
 import MovieCard from '../components/MovieCard'
-import { useNavigate } from 'react-router-dom'
 import { api } from '../services/api' //api-funktion käyttämiseen
 import './Home.css'
 
 export default function Home() {
   //Tuodaan elokuvien tiedot, yksi kerrallaan
   const [searchTerm, setSearchTerm] = useState('')
+  
+  // Valittu hakutyyppi
+  const [selectedType, setSelectedType] = useState('all')
+
+  // Valittu julkaisuvuosi
+  const [selectedYear, setSelectedYear] = useState('')
+
+  // Luodaan vuosilista nykyisestä vuodesta vuoteen 1888
+  const currentYear = new Date().getFullYear();
+
+  const years = [];
+
+  for (let year = currentYear; year >= 1888; year--) {
+    years.push(year);
+  }
 
   //Tyhjä hakurivi
   const [movies, setMovies] = useState([])
 
-  //Tarkisteaan tilamuuttujan arvo ja vaihdetaan se päinvastaiseksi
-  const [showMovies, setShowMovies] = useState(false);
-
-  //Sivun vaihto (12 elokuvaa per sivu)
+  //Sivun vaihto (20 elokuvaa per sivu)
   const [currentPage, setCurrentPage] = useState(1)
   const moviesPerPage = 20
 
@@ -26,9 +37,6 @@ export default function Home() {
 
   const totalPages = Math.ceil(movies.length / moviesPerPage)
 
-  //Navigoi lisätiedot eri sivulle
-  const navigate = useNavigate();
-
   //Haetaan elokuvien tiedot Backendin kautta
   async function fetchMovies() {
     try {
@@ -38,56 +46,84 @@ export default function Home() {
     setMovies(data.movies ?? [])
     }
     //Virhetilanteessa tulee tyhjä taulukko
-    catch {
+    catch (error) {
+      console.error('Elokuvien hakeminen epäonnistui:', error)
       setMovies([])
     }
   }
 
   //Hakusana toiminto backendin kautta
   async function searchMovies() {
-    //Katsotaan onko hakukenttä tyhjä/välilyöntejä
-    if (!searchTerm.trim()) {
-      //Jos hakusanaa ei ole niin tulee suositut elokuvat näkyviin
-      fetchMovies()
+    const search = searchTerm.trim();
+    const year = selectedYear;
+
+    //Katsotaan onko hakusanaa ja vuotta
+    if (!search && !year) {
+      //Jos hakusanaa ja vuotta ei ole niin tulee suositut elokuvat näkyviin
+      await fetchMovies()
       //laitetaan sivunumerointi
       setCurrentPage(1)
       return
     }
-    try {      
-        const search = encodeURIComponent(searchTerm.trim())
 
-        // Haetaan elokuvat elokuvan nimellä ja näyttelijän nimellä
-        const conditions = await Promise.all([
-          api(`/movies/search?q=${search}`),
-          api(`/movies/search?actor=${search}`),
-          api(`/movies/search?director=${search}`),
-          api(`/movies/search?genre=${search}`)
-        ])
+    try {
+        // Muodostetaan hakupyynnön parametrit
+        const params = new URLSearchParams();
+
+        // Jos hakusana on tyhjä, haetaan pelkän vuoden perusteella
+        if (!search) {
+          params.set('year', year);
+          const data = await api(`/movies/search?${params}`)
+          setMovies(data.movies ?? [])
+          setCurrentPage(1)
+          return
+        }
+
+        if (selectedType === 'title') {
+          params.set('q', search);
+        } else {
+          params.set(selectedType, search)
+        }
+
+        if (year) {
+          params.set('year', year)
+        }
+
+        // Jos valitaan kaikki hakutyypit, suoritetaan neljä hakua
+        if (selectedType === 'all') {
+          const yearQuery = year ? `&year=${year}` : '';
+          const encodedSearch = encodeURIComponent(search)
+
+          // Haetaan elokuvat elokuvan nimellä ja näyttelijän nimellä
+          const conditions = await Promise.all([
+            api(`/movies/search?q=${encodedSearch}${yearQuery}`),
+            api(`/movies/search?actor=${encodedSearch}${yearQuery}`),
+            api(`/movies/search?director=${encodedSearch}${yearQuery}`),
+            api(`/movies/search?genre=${encodedSearch}${yearQuery}`)
+          ])
 
         // Poistetaan mahdolliset päällekkäiset elokuvat ID:n perusteella
         const uniqueMovies = [
-            ...new Map(conditions.flatMap(result => result.movies).map(movie => [movie.id, movie])).values()
+            ...new Map(conditions.flatMap(result => result.movies ?? []).map(movie => [movie.id, movie])).values()
         ]
 
         setMovies(uniqueMovies)
-        setCurrentPage(1)
+      } else {
+        // Suoritetaan vain valitun hakutyypin mukainen haku
+        const data = await api(`/movies/search?${params}`);
+        setMovies(data.movies ?? []);
+      }
+
+      setCurrentPage(1);
 
     } catch (error) { //Virhetilanteessa tulee tyhjä
         console.error('Elokuvien haku epäonnistui:', error)
+        setMovies([])
+        setCurrentPage(1)
   }
 }
 
-  //Vaihdetaan elokuvien lisätietojen näyttäminen on/off
-  async function toggleMovies(){
-    if(showMovies===false){
-      setShowMovies(true)
-    }
-    else {
-      setShowMovies(false)
-    }
-  }
-
-  //Tallennetaan tiedot movies tilaan
+  // Haetaan suosituimmat elokuvat sivun latautuessa
   useEffect(() => {
     fetchMovies();
     }, []); 
@@ -96,7 +132,7 @@ export default function Home() {
   return (
     <div className="search-container">
       <h2>Elokuvat</h2>
-      <h5>Voit hakea elokuvia nimellä, näyttelijällä tai ohjaajalla</h5>
+      <h5>Voit hakea elokuvia nimellä, näyttelijällä, ohjaajalla tai kategorialla</h5>
 
       {/* enter painikkeen toimivuus */}
       <form onSubmit={(e) => {
@@ -107,9 +143,36 @@ export default function Home() {
           type="text"
           name="search"
           placeholder="Hae elokuvia"
-
+          value={searchTerm}
           // Tallennetaan hakusana searchTerm tilaan
-          onChange={(e) => setSearchTerm(e.target.value)}/> 
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+        
+        {/* Hakutyyppi valikko */}
+        <select
+          value={selectedType}
+          onChange={(e) => setSelectedType(e.target.value)}
+        >
+          <option value ="all">Kaikki hakutyypit</option>
+          <option value="title">Elokuvan nimi</option>
+          <option value="actor">Näyttelijä</option>
+          <option value="director">Ohjaaja</option>
+          <option value="genre">Kategoria</option>
+        </select>
+
+        {/* Vuosivalikko */}
+        <select
+          value={selectedYear}
+          onChange={(e) => setSelectedYear(e.target.value)}
+        >
+          <option value="">Kaikki vuodet</option>
+
+          {years.map((year) => (
+            <option key={year} value ={year}>
+              {year}
+            </option>
+          ))}
+        </select>
 
           <button type="submit">Hae</button>
       </form>
