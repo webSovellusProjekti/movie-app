@@ -154,10 +154,10 @@ export default function List() {
 
             <button type="submit">Hae</button>
         </form>
-
         {showListSelection && movieToAdd && (
         <div>
-            <h3>Lisää elokuva listalle: {movieToAdd.title}</h3>
+            <h3>Lisää elokuva listalle:</h3> 
+            <p> {movieToAdd.title}</p>
 
             {userLists.map((list) => (
                 <button 
@@ -176,9 +176,8 @@ export default function List() {
                 Peruuta
             </button>
         </div>
-    )}
-    </div>    
-        <div className="list-container">
+    )}    
+        <div className="movies-container">
               
             {/* Haetaan elokuvien tiedot */}  
             {movies.map((movie) => (  
@@ -191,6 +190,7 @@ export default function List() {
             ))}
       
         </div>
+    </div>
     <NewList/>
 
     </div>
