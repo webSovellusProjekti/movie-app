@@ -1,5 +1,5 @@
 import express from 'express';
-import { create, list, show, leave, join, invite, openInvite, requestJoin } from '../controllers/groupController.js';
+import { create, list, show, leave, join, invite, openInvite, requestJoin, requests } from '../controllers/groupController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
@@ -15,6 +15,9 @@ router.get('/invite/:token', requireAuth, openInvite);
 
 // Liittymispyyntö kutsulinkin kautta, vaatii kirjautumisen
 router.post('/invite/:token/request', requireAuth, requestJoin);
+
+// Ryhmän odottavat liittymispyynöt, vain ylläpitäjä
+router.get('/:id/requests', requireAuth, requests);
 
 // Yhden ryhmän tiedot, vaatii kirjautumisen
 router.get('/:id', requireAuth, show);

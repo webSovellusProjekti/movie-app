@@ -1,6 +1,6 @@
 // Vastaanottaa ryhmiin liittyvät HTTP-pyynnöt
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
-import { createGroup, listGroupsForUser, getGroupForUser, leaveGroup, joinGroup, createInviteToken, getGroupByInvite, requestJoinByInvite } from '../services/groupService.js';
+import { createGroup, listGroupsForUser, getGroupForUser, leaveGroup, joinGroup, createInviteToken, getGroupByInvite, requestJoinByInvite, listJoinRequests } from '../services/groupService.js';
 
 const VISIBILITIES = ['public', 'private'];
 
@@ -221,4 +221,24 @@ export async function requestJoin(req, res) {
   }
 
   return res.status(201).json({ message: 'Liittymispyyntö lähetetty.' });
+}
+
+// Ryhmän odottavat liittymispyynnöt (vain ylläpitäjä)
+export async function requests(req, res) {
+  const { id } = req.params;
+
+  if (!/^\d+$/.test(id)) {
+    return res.status(404).json({ error: 'Ryhmää ei löytynyt.' });
+  }
+
+  const list = await listJoinRequests({
+    groupId: id,
+    userId: req.session.user.id
+  });
+
+  if (list === null) {
+    return res.status(404).json({ error: 'Ryhmää ei löytynyt.' });
+  }
+
+  return res.status(200).json({ requests: list });
 }

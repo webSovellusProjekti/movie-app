@@ -88,9 +88,6 @@ export async function leaveGroup({ groupId, userId }) {
   }
 }
 
-
-
-
 // Hakee ryhmät, jotka käyttäjä saa nähdä:
 // Kaikki julkiset ryhmät ja ne yksityiset ryhmät, joiden jäsen käyttäjä on
 export async function listGroupsForUser(userId) {
@@ -263,5 +260,20 @@ export async function listJoinRequests({ groupId, userId }) {
     `SELECT 1 FROM group_members
     WHERE group_id = $1 AND user_id = $2 AND role = 'admin'`,
     [groupId, userId]
-  )
+  );
+
+  if (admin.rows.length === 0) {
+    return null;
+  }
+
+  const result = await pool.query(
+    `SELECT u.id, u.username, r.created_at
+    FROM group_join_requests r
+    JOIN users u ON u.id = r.user_id
+    WHERE r.group_id = $1 AND r.status = 'pending'
+    ORDER BY r.created_at`,
+    [groupId]
+  );
+
+  return result.rows;
 }
