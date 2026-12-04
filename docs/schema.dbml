@@ -18,6 +18,7 @@ Table groups {
   description text
   visibility varchar(10) [not null, default: 'public', note: 'public, private']
   created_by integer [ref: > users.id]
+  invite_token varchar(64) [unique, note: 'null if no invite link created']
   created_at timestamptz [not null, default: `now()`]
 }
 
@@ -26,6 +27,17 @@ Table group_members {
   user_id integer [not null, ref: > users.id]
   role varchar(20) [not null, default: 'member', note: 'member, moderator, admin']
   joined_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (group_id, user_id) [pk]
+  }
+}
+
+Table group_join_requests {
+  group_id integer [not null, ref: > groups.id]
+  user_id integer [not null, ref: > users.id]
+  status varchar(10) [not null, default: 'pending', note: 'pending, approved, rejected']
+  created_at timestamptz [not null, default: `now()`]
 
   indexes {
     (group_id, user_id) [pk]
