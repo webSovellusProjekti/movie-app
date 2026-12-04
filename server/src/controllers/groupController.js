@@ -1,6 +1,6 @@
 // Vastaanottaa ryhmiin liittyvät HTTP-pyynnöt
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
-import { createGroup, listGroupsForUser, getGroupForUser, leaveGroup, joinGroup } from '../services/groupService.js';
+import { createGroup, listGroupsForUser, getGroupForUser, leaveGroup, joinGroup, createInviteToken, getGroupByInvite, requestJoinByInvite } from '../services/groupService.js';
 
 const VISIBILITIES = ['public', 'private'];
 
@@ -145,4 +145,80 @@ export async function join(req, res) {
   return res.status(201).json({
     message: 'Liityit ryhmään.'
   });
+}
+
+// Luo tai nollaa yksityisen ryhmän kutsulinkin tunnisteen (vain  ylläpitäjä)
+export async function invite(req, res) {
+  const { id } = req.params;
+
+  if (!/^\d+$/.test(id)) {
+    return res.status(404).json({
+      error: 'Virheellinen ryhmän tunniste.'
+    });
+  }
+
+  const result = await createInviteToken({
+    groupId: id,
+    userId: req.session.user.id
+  });
+
+  // Ryhmää ei ole, se ei ole yksityinen tai käyttäjä ei ole ylläpitäjä
+  if (result.notFound) {
+    return res.status(404).json({
+      error: 'Ryhmää ei löytynyt.'
+    });
+  }
+
+  return res.status(201).json({ token: result.token });
+}
+
+// Avaa kutsulinkin: palauttaa vain ryhmän nimen
+export async function openInvite(req, res) {
+  const { token } = req.params;
+
+  // Tunniste on 48 merkkiä heksadesimaalia
+  if (!/^[0-9a-f]{48}$/.test(token)) {
+    return res.status(404).json({
+      error: 'Kutsua ei löytynyt.'
+    });
+  }
+
+  const group = await getGroupByInvite(token);
+
+  if (!group) {
+    return res.status(404).json({
+      error: 'Kutsua ei löytynyt.'
+    });
+  }
+
+  return res.status(200).json({ group: { name: group.name } });
+}
+
+// Liittymispyyntö kutsulinkin kautta
+export async function requestJoin(req, res) {
+  const { token } = req.params;
+
+  // Tunniste on 48 merkkiä heksadesimaalina
+  if (!/^[0-9a-f]{48}$/.test(token)) {
+    return res.status(404).json({ error: 'Kutsua ei löytynyt.' });
+  }
+
+  const result = await requestJoinByInvite({
+    token,
+    userId: req.session.user.id
+  });
+
+  if (result.notFound) {
+    return res.status(404).json({ error: 'Kutsua ei löytynyt.' });
+  }
+
+  if (result.alreadyMember) {
+    return res.status(409).json({ error: 'Olet jo ryhmän jäsen.' });
+  }
+
+  if (result.alreadyRequested) {
+    return res.status(409).json({ error: 'Olet jo lähettänyt liittymispyynnön.' });
+  }
+
+  return res.status(201).json({ message: 'Liittymispyyntö lähetetty.' });
 }

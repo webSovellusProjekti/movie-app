@@ -1,5 +1,6 @@
 // Vastaa ryhmien tietokantatoiminnoista
 import { pool } from '../db.js';
+import crypto from 'node:crypto';
 
 // Luo ryhmän ja lisää luojan ryhmän ylläpitäjäksi samassa transaktiossa
 export async function createGroup({ name, description, visibility, userId }) {
@@ -183,4 +184,84 @@ export async function joinGroup({ groupId, userId }) {
   }
 
   return { joined: true };
+}
+
+// Luo tai nollaa ryhmän kutsulinkin tunnisteen. Vain ryhmän ylläpitäjä (admin).
+// Palauttaa { notFound: true }, jos ryhmää ei ole tai käyttäjä ei ole sen ylläpitäjä.
+export async function createInviteToken({ groupId, userId }) {
+  const token = crypto.randomBytes(24).toString('hex');
+
+  const result = await pool.query(
+    `UPDATE groups
+    SET invite_token = $1
+    WHERE id = $2
+      AND visibility = 'private'
+      AND EXISTS (SELECT 1 FROM group_members gm
+                  WHERE gm.group_id = groups.id
+                    AND gm.user_id = $3
+                    AND gm.role = 'admin')
+    RETURNING invite_token`,
+    [token, groupId, userId]
+  );
+
+  if (result.rows.length === 0) {
+    return { notFound: true };
+  }
+
+  return { token: result.rows[0].invite_token };
+}
+
+// Hakee ryhmän nimen kutsulinkin tunnisteella. Palauttaa vain nimen ja tunnisteen,
+// ei jäseniä. Palauttaa null, jos tunniste ei vastaa mitään.
+export async function getGroupByInvite(token) {
+  const result = await pool.query(
+    `SELECT id, name FROM groups
+    WHERE invite_token = $1 AND visibility = 'private'`,
+    [token]
+  );
+
+  return result.rows[0] ?? null;
+}
+
+// Luo liittymispyynnön kutsulinkin tunnisteella.
+// Palauttaa { notFound }, { alreadyMember } tai { alreadyRequested }, muuten { requested }.
+export async function requestJoinByInvite({ token, userId }) {
+  const group = await getGroupByInvite(token);
+
+  if (!group) {
+    return { notFound: true };
+  }
+
+  const member = await pool.query(
+    `SELECT 1 FROM group_members WHERE group_id = $1 AND user_id = $2`,
+    [group.id, userId]
+  );
+
+  if (member.rows.length > 0) {
+    return { alreadyMember: true };
+  }
+
+  const insert = await pool.query(
+    `INSERT INTO group_join_requests (group_id, user_id, status)
+    VALUES ($1, $2, 'pending')
+    ON CONFLICT (group_id, user_id) DO NOTHING
+    RETURNING group_id`,
+    [group.id, userId]
+  );
+
+  if (insert.rows.length === 0) {
+    return { alreadyRequested: true };
+  }
+
+  return { requested: true };
+}
+
+// Listaa ryhmän odottavat liittymispyynnöt. Vain ryhmän ylläpitäjä.
+// Palauttaa null, jos käyttäjä ei ole ryhmän ylläpitäjä tai ryhmää ei ole.
+export async function listJoinRequests({ groupId, userId }) {
+  const admin = await pool.query(
+    `SELECT 1 FROM group_members
+    WHERE group_id = $1 AND user_id = $2 AND role = 'admin'`,
+    [groupId, userId]
+  )
 }

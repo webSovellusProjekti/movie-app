@@ -1,5 +1,5 @@
 import express from 'express';
-import { create, list, show, leave, join } from '../controllers/groupController.js';
+import { create, list, show, leave, join, invite, openInvite, requestJoin } from '../controllers/groupController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
@@ -10,6 +10,12 @@ router.post('/', requireAuth, create);
 // Ryhmien listaus vaatii kirjautumisen
 router.get('/', requireAuth, list);
 
+// Ryhmän tietojen haku kutsulinkin auvlla, vaatii kirjautumisen
+router.get('/invite/:token', requireAuth, openInvite);
+
+// Liittymispyyntö kutsulinkin kautta, vaatii kirjautumisen
+router.post('/invite/:token/request', requireAuth, requestJoin);
+
 // Yhden ryhmän tiedot, vaatii kirjautumisen
 router.get('/:id', requireAuth, show);
 
@@ -18,5 +24,8 @@ router.delete('/:id/leave', requireAuth, leave);
 
 // Liittyminen julkiseen ryhmään, vaatii kirjautumisen
 router.post('/:id/join', requireAuth, join);
+
+// Kutsulinkin luonti tai nollaus, vain ylläpitäjä
+router.post('/:id/invite', requireAuth, invite);
 
 export default router;
