@@ -24,13 +24,6 @@ export async function create(req, res) {
     });
   }
 
-  // Kuvaus on vapaaehtoinen, mutta jos se annetaan, sen pitää olla teksti
-  if (description !== undefined && description !== null && typeof description !== 'string') {
-    return res.status(400).json({
-      error: 'Kuvauksen pitää olla teksti.'
-    });
-  }
-
   // Näkyvyys: public tai private
   if (!VISIBILITIES.includes(visibility)) {
     return res.status(400).json({
