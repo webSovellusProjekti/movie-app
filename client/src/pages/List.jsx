@@ -6,6 +6,7 @@ import { api } from '../services/api' //api-funktion käyttämiseen
 import { useAuth } from '../context/AuthProvider' //Kirjautumissivun tarkistukseen
 import { useNavigate } from 'react-router-dom'
 import NewList from '../components/NewList'
+import './List.css'
 
 export default function List() {
 
@@ -136,7 +137,7 @@ export default function List() {
   return (
     <div>
         <MyList/>
-
+        <div className = "MovieSearch-container">
         {/* enter painikkeen toimivuus */}
         <h3>Hae elokuvia</h3>
         <form onSubmit={(e) => {
@@ -175,7 +176,8 @@ export default function List() {
                 Peruuta
             </button>
         </div>
-    )}    
+    )}
+    </div>    
         <div className="list-container">
               
             {/* Haetaan elokuvien tiedot */}  

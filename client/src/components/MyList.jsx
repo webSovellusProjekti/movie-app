@@ -5,6 +5,7 @@ import { api } from '../services/api'
 import { useState, useEffect } from 'react'
 import NewList from '../components/NewList'
 import { useNavigate } from 'react-router-dom'
+import './MyList.css'
 
 export default function MyList() {
     //Tilamuuttuja listahakuun
@@ -66,35 +67,39 @@ async function deleteList(id){
 }
 
 
-  return (
-    <div>
-        <div className="list-container">
-        <h2>Listat</h2>
+return (
+    <div className="list-page">
+            
+        {/* Kaikkia listoja ympäröivä palkki */}
+        <div className="lists-container">  
 
-        {lists.length === 0 ? (
-            <p>Et ole vielä luonut listoja.</p>
-        ) : (
+            <h2>Listat</h2>
+
+            {lists.length === 0 ? (
+                <p>Et ole vielä luonut listoja.</p>
+            ) : (
             lists.map((list) => (
-                <div 
-                    key={list.id}>
-                    <h3>{list.name}</h3>
+                <div key={list.id} className="oneList-container">
 
+                    <h3>{list.name}</h3>
                     
                     <p>{list.visibility== 'public'
                         ? 'Julkinen ryhmä'
                         : 'Yksityinen ryhmä'}
                     </p>
 
+                    <h6>Listan elokuvat</h6>
+
                     {/* Näytetään elokuvat */}
-                    <div className="oneList-container">
+                    <div>
                         {(listMovies[list.id] ?? []).length === 0 ? (
                             <p>Listalla ei ole vielä elokuvia.</p>
                         ) : (
                             listMovies[list.id].map(movie => (
                                 <p
-                                    onClick={() => navigate(`/movies/${movie.id}`)}>                                   
+                                    key={movie.id}
+                                    onClick={() => navigate(`/movies/${movie.id}`)}>
                                     {movie.title}
-
                                 </p>
                             ))
                         )}

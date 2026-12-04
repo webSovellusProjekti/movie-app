@@ -1,0 +1,28 @@
+/* Listan sivu */
+.list-page {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+/* Kaikkia listoja ympäröivä iso palkki */
+.lists-container {
+    width: 85%;
+    max-width: 60rem;
+    margin: 1.5rem auto;
+    padding: 1.5rem;
+    background-color: var(--color-surface);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+}
+
+/* Yksittäinen lista */
+.oneList-container {
+    grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+    background-color: var(--color-surface);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    gap: 5rem;
+    margin: 2rem;
+    padding: 1.5rem;
+    cursor: pointer;
+}
