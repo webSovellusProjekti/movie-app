@@ -2,17 +2,35 @@ import { pool } from '../db.js';
 import { getMovieDetails } from './tmdbService.js';
 
 
-// Luodaan käyttäjälle uusi lista
-export async function createList({ name, type, visibility, userId }) {
+// Luodaan käyttäjälle tai ryhmälle uusi lista
+export async function createList({ name, type = 'custom', visibility = 'private', userId = null, groupId = null }) {
     const result = await pool.query(
-        `INSERT INTO lists (name, type, visibility, user_id)
-         VALUES ($1, $2, $3, $4)
+        `INSERT INTO lists (name, type, visibility, user_id, group_id)
+         VALUES ($1, $2, $3, $4, $5)
          RETURNING *`,
-        [name, type, visibility, userId]
+        [name, type, visibility, userId, groupId]
     );
 
     return result.rows[0];
 }
+
+
+ // Haetaan ryhmän listat
+export async function getGroupLists({ groupId, userId }) {
+    const result = await pool.query(
+        `SELECT lists.*
+         FROM lists
+         INNER JOIN group_members
+            ON lists.group_id = group_members.group_id
+         WHERE lists.group_id = $1
+         AND group_members.user_id = $2
+         ORDER BY lists.created_at DESC`,
+        [groupId, userId]
+    );
+
+    return result.rows;
+}
+
 
 // Haetaan kirjautuneen käyttäjän listat
 export async function getUserLists(userId) {
@@ -35,10 +53,20 @@ export async function movieAddition({ listId, movieId, userId }) {
         await client.query('BEGIN');
 
         // Tarkistetaan, että lista kuuluu käyttäjälle
+        // tai ryhmälle, jonka jäsen käyttäjä on
         const listResult = await client.query(
             `SELECT id
              FROM lists
-             WHERE id = $1 AND user_id = $2`,
+             WHERE lists.id = $1
+             AND (
+                lists.user_id = $2
+                OR EXISTS (
+                    SELECT 1
+                    FROM group_members
+                    WHERE group_members.group_id = lists.group_id
+                    AND group_members.user_id = $2
+                )
+             )`,
             [listId, userId]
         );
 
@@ -96,13 +124,23 @@ export async function movieAddition({ listId, movieId, userId }) {
     }
 }
 
-// Haetaan käyttäjän listan elokuvat
+// Haetaan käyttäjän tai ryhmän listan elokuvat
 export async function getListMovies({ listId, userId }) {
     // Tarkistetaan, että lista kuuluu käyttäjälle
+    // tai ryhmälle, jonka jäsen käyttäjä on
     const listResult = await pool.query(
         `SELECT id
          FROM lists
-         WHERE id = $1 AND user_id = $2`,
+         WHERE lists.id = $1
+         AND (
+            lists.user_id = $2
+            OR EXISTS (
+                SELECT 1
+                FROM group_members
+                WHERE group_members.group_id = lists.group_id
+                AND group_members.user_id = $2
+            )
+         )`,
         [listId, userId]
     );
 
@@ -125,11 +163,21 @@ export async function getListMovies({ listId, userId }) {
 
     return { movies };
 }
+
 // Listan poistaminen
 export async function deleteList({ listId, userId }) {
     const result = await pool.query(
         `DELETE FROM lists
-        WHERE id = $1 AND user_id = $2
+        WHERE id = $1
+        AND (
+            user_id = $2
+            OR EXISTS (
+                SELECT 1
+                FROM group_members
+                WHERE group_members.group_id = lists.group_id
+                AND group_members.user_id = $2
+            )
+        )
         RETURNING id`,
         [listId, userId]
     );

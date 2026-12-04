@@ -1,7 +1,8 @@
 // Vastaanottaa listoihin liittyvät HTTP-pyynnöt
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
 
-import { createList, getUserLists, movieAddition, getListMovies, deleteList } from '../services/listService.js';
+import { createList, getUserLists, movieAddition, getListMovies, deleteList, getGroupLists } from '../services/listService.js';
+import { getGroupForUser } from '../services/groupService.js';
 
 const VISIBILITIES = ['public', 'private'];
 
@@ -46,6 +47,106 @@ export async function create(req, res) {
 
   return res.status(201).json({ list });
 }
+
+ // Luo uuden listan ryhmälle
+export async function createGroupList(req, res) {
+    const groupId = Number(req.params.id);
+    const { name } = req.body;
+    const userId = req.session.user.id;
+
+    // Tarkistetaan ryhmän tunniste
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+        return res.status(400).json({
+            error: 'Virheellinen ryhmän tunniste.'
+        });
+    }
+
+    // Tarkistetaan listan nimi
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 100) {
+        return res.status(400).json({
+            error: 'Listan nimi on virheellinen.'
+        });
+    }
+
+    try {
+        // Haetaan ryhmän tiedot ja tarkistetaan jäsenyys
+        const group = await getGroupForUser(groupId, userId);
+
+        if (!group) {
+            return res.status(404).json({
+                error: 'Ryhmää ei löydy.'
+            });
+        }
+
+        if (!group.is_member) {
+            return res.status(403).json({
+                error: 'Vain ryhmän jäsenet voivat luoda listoja.'
+            });
+        }
+
+        // Luodaan ryhmälle uusi lista
+        const newList = await createList({
+            name: name.trim(),
+            type: 'group',
+            visibility: 'group',
+            groupId
+        });
+
+        return res.status(201).json({
+            message: 'Lista luotu onnistuneesti.',
+            list: newList
+        });
+
+    } catch (error) {
+        console.error('Ryhmän listan luominen epäonnistui:', error);
+
+        return res.status(500).json({
+            error: 'Listan luominen epäonnistui.'
+        });
+    }
+}
+
+
+ // Haetaan ryhmän listat
+export async function getGroupListsController(req, res) {
+    const groupId = Number(req.params.id);
+    const userId = req.session.user.id;
+
+    if (!Number.isInteger(groupId) || groupId <= 0) {
+        return res.status(400).json({
+            error: 'Virheellinen ryhmän tunniste.'
+        });
+    }
+
+    try {
+        // Tarkistetaan, että ryhmä on olemassa ja käyttäjä on jäsen
+        const group = await getGroupForUser(groupId, userId);
+
+        if (!group) {
+            return res.status(404).json({
+                error: 'Ryhmää ei löydy.'
+            });
+        }
+
+        if (!group.is_member) {
+            return res.status(403).json({
+                error: 'Vain ryhmän jäsenet voivat nähdä ryhmän listat.'
+            });
+        }
+
+        const lists = await getGroupLists({ groupId, userId });
+
+        return res.status(200).json({ lists });
+
+    } catch (error) {
+        console.error('Ryhmän listojen haku epäonnistui:', error);
+
+        return res.status(500).json({
+            error: 'Ryhmän listojen hakeminen epäonnistui.'
+        });
+    }
+}
+
 
 // Listojen haku kirjautuneelle käyttäjälle
 export async function list(req, res) {
