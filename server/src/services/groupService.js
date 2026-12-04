@@ -277,3 +277,53 @@ export async function listJoinRequests({ groupId, userId }) {
 
   return result.rows;
 }
+
+// Hyväksyy tai hylkää odottavan liittymispyynnön. Vain ryhmän ylläpitäjä.
+// Palauttaa 'notFound' (ei ylläpitäjä), 'noRequest' (ei odottavaa pyyntöä) tai 'done'.
+export async function decideJoinRequest({ groupId, adminId, targetUserId, approve }) {
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const admin = await client.query(
+      `SELECT 1 FROM group_members
+      WHERE group_id = $1 AND user_id = $2 AND role = 'admin'`,
+      [groupId, adminId]
+    );
+
+    if (admin.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return 'notFound';
+    }
+
+    const updated = await client.query(
+      `UPDATE group_join_requests
+      SET status = $3
+      WHERE group_id = $1 AND user_id = $2 AND status = 'pending'`,
+      [groupId, targetUserId, approve ? 'approved' : 'rejected']
+    );
+
+    if (updated.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return 'noRequest';
+    }
+
+    if (approve) {
+      await client.query(
+        `INSERT INTO group_members (group_id, user_id, role)
+        VALUES ($1, $2, 'member')
+        ON CONFLICT DO NOTHING`,
+        [groupId, targetUserId]
+      );
+    }
+
+    await client.query('COMMIT');
+    return 'done';
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}

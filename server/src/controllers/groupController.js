@@ -1,6 +1,6 @@
 // Vastaanottaa ryhmiin liittyvät HTTP-pyynnöt
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
-import { createGroup, listGroupsForUser, getGroupForUser, leaveGroup, joinGroup, createInviteToken, getGroupByInvite, requestJoinByInvite, listJoinRequests } from '../services/groupService.js';
+import { createGroup, listGroupsForUser, getGroupForUser, leaveGroup, joinGroup, createInviteToken, getGroupByInvite, requestJoinByInvite, listJoinRequests, decideJoinRequest } from '../services/groupService.js';
 
 const VISIBILITIES = ['public', 'private'];
 
@@ -241,4 +241,41 @@ export async function requests(req, res) {
   }
 
   return res.status(200).json({ requests: list });
+}
+
+
+// Yhteinen toteutus hyväksynnälle ja hylkäykselle (vain ylläpitäjä)
+async function decide(req, res, approve) {
+  const { id, userId } = req.params;
+
+  if (!/^\d+$/.test(id) || !/^\d+$/.test(userId)) {
+    return res.status(404).json({ error: 'Ryhmää ei löytynyt.' });
+  }
+
+  const result = await decideJoinRequest({
+    groupId: id,
+    adminId: req.session.user.id,
+    targetUserId: userId,
+    approve
+  });
+
+  if (result === 'notFound') {
+    return res.status(404).json({ error: 'Ryhmää ei löytynyt.' });
+  }
+
+  if (result === 'noRequest') {
+    return res.status(404).json({ error: 'Liittymispyyntöä ei löytynyt.' });
+  }
+
+  return res.status(200).json({
+    message: approve ? 'Liittymispyyntö hyväksytty.' : 'Liittymispyyntö hylätty.'
+  });
+}
+
+export function approveRequest(req, res) {
+  return decide(req, res, true);
+}
+
+export function rejectRequest(req, res) {
+  return decide(req, res, false);
 }
