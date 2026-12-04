@@ -43,25 +43,33 @@ export default function MyList() {
         fetchLists()
     }, [])
 
-    const deleteList = async () => {
-        try {
-            await api(`/lists/${id}`,{
-                method:'DELETE'
-            });
-           
-        // Päivitetään näkymä ilman sivun uudelleenlatausta
-        setLists(lists.filter(list => list.id !== id));
+async function deleteList(id){
+    //Varmistusviesti listan poistamisesta
+    const confirmed = window.confirm('Haluatko varmasti poistaa tämän listan?');
 
-        } catch (error) {
-            console.error('Listan poistaminen onnistui', error);
-            alert(error.message)
-        }
-    } 
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        await api(`/lists/${id}`, {
+            method:'DELETE'
+        });
+           
+    // Päivitetään näkymä ilman sivun uudelleenlatausta
+    setLists(lists.filter(list => list.id !== id));
+
+    } catch (error) {
+        console.error('Listan poistaminen onnistui', error);
+        alert(error.message)
+    }
+}
 
 
   return (
     <div>
-        <h3>Listat</h3>
+        <div className="list-container">
+        <h2>Listat</h2>
 
         {lists.length === 0 ? (
             <p>Et ole vielä luonut listoja.</p>
@@ -71,8 +79,14 @@ export default function MyList() {
                     key={list.id}>
                     <h3>{list.name}</h3>
 
+                    
+                    <p>{list.visibility== 'public'
+                        ? 'Julkinen ryhmä'
+                        : 'Yksityinen ryhmä'}
+                    </p>
+
                     {/* Näytetään elokuvat */}
-                    <div className="list-container">
+                    <div className="oneList-container">
                         {(listMovies[list.id] ?? []).length === 0 ? (
                             <p>Listalla ei ole vielä elokuvia.</p>
                         ) : (
@@ -85,11 +99,6 @@ export default function MyList() {
                             ))
                         )}
                     </div>
-
-                    <p>{list.visibility== 'public'
-                        ? 'Julkinen ryhmä'
-                        : 'Yksityinen ryhmä'}
-                    </p>
                     
                     <button onClick={() => deleteList(list.id)}>
                         Poista lista
@@ -98,6 +107,7 @@ export default function MyList() {
                 </div>
             ))
         )}
+        </div>
     </div>
   )
 }

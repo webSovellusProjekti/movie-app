@@ -125,3 +125,18 @@ export async function getListMovies({ listId, userId }) {
 
     return { movies };
 }
+// Listan poistaminen
+export async function deleteList({ listId, userId }) {
+    const result = await pool.query(
+        `DELETE FROM lists
+        WHERE id = $1 AND user_id = $2
+        RETURNING id`,
+        [listId, userId]
+    );
+
+    if (result.rows.length === 0) {
+        return { notFound: true };
+    }
+
+    return { deleted: true };
+}

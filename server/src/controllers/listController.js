@@ -1,7 +1,7 @@
 // Vastaanottaa listoihin liittyvät HTTP-pyynnöt
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
 
-import { createList, getUserLists, movieAddition, getListMovies } from '../services/listService.js';
+import { createList, getUserLists, movieAddition, getListMovies, deleteList } from '../services/listService.js';
 
 const VISIBILITIES = ['public', 'private'];
 
@@ -123,4 +123,24 @@ export async function movies(req, res) {
   return res.status(200).json({
     movies: result.movies
   });
+}
+
+// Listan poistaminen
+export async function remove(req, res) {
+  const { id } = req.params;
+
+  if (!/^\d+$/.test(id)) {
+    return res.status(404).json({ error: 'Listaa ei löytynyt.' });
+  }
+
+  const result = await deleteList({
+    listId: id,
+    userId: req.session.user.id
+  });
+
+  if (result.notFound) {
+    return res.status(404).json({ error: 'Listaa ei löytynyt.' });
+  }
+
+  return res.status(200).json({ message: 'Lista poistettu.' });
 }
