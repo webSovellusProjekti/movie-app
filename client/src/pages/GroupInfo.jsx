@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react';
 import { api } from '../services/api';
 import './GroupInfo.css'
+import MovieCard from '../components/MovieCard';
 
 export default function GroupInfo() {
     
@@ -19,6 +20,18 @@ export default function GroupInfo() {
     // Ilmoitus listan luomisesta
     const [listMessage, setListMessage] = useState("");
 
+    // Elokuvahaku
+    const [searchTerm, setSearchTerm] = useState("");
+
+    // Hakutulokset
+    const [searchResults, setSearchResults] = useState([]);
+
+    // Haun ilmoitukset
+    const [searchMessage, setSearchMessage] = useState("");
+
+    // Elokuvan lisäämisen ilmoitus
+    const [movieMessage, setMovieMessage] = useState("");
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -30,9 +43,9 @@ export default function GroupInfo() {
              //Sijoitetaan tieto group tilaan.
              setGroups(data.group);
 
-             // Haetaan listat vain, jos käyttäjä kuuluu ryhmään
+             // Haetaan ryhmän listat liittymisen jälkeen
              if (data.group.is_member) {
-                const listData = await api (`/groups/${id}/lists`);
+                const listData = await api(`/groups/${id}/lists`);
                 setGroupLists(listData.lists ?? []);
              } else {
                 setGroupLists([]);
@@ -82,40 +95,85 @@ const CreateGroupList = async (event) => {
     }
 };
 
-    // Ryhmään liittyminen
-    const JoinGroup = async () => {
-        try {
-            await api(`/groups/${id}/join`, {
-            method: 'POST'
-            });
+// Ryhmään liittyminen
+const JoinGroup = async () => {
+    try {
+        await api(`/groups/${id}/join`, {
+        method: 'POST'
+        });
 
-            // Päivitetään ryhmän tiedot
-            const data = await api(`/groups/${id}`);
-            setGroups(data.group);
+        // Päivitetään ryhmän tiedot
+        const data = await api(`/groups/${id}`);
+        setGroups(data.group);
 
-        } catch (error) {
-        console.error('Ryhmään liittyminen epäonnistui:', error);
-        alert(error.message);
-        }
-    };
+        // Haetaan ryhmän listat
+        const listData = await api(`/groups/${id}/lists`);
+        setGroupLists(listData.lists ?? []);
 
-    // Ryhmästä poistuminen
-    const LeaveGroup = async () => {
-        try {
-            await api(`/groups/${id}/leave`, {
-            method: 'DELETE'
-            });
+    } catch (error) {
+    console.error('Ryhmään liittyminen epäonnistui:', error);
+    alert(error.message);
+    }
+};
 
-        // Palataan ryhmien listaukseen
-        navigate('/ryhmat');
+// Ryhmästä poistuminen
+const LeaveGroup = async () => {
+    try {
+        await api(`/groups/${id}/leave`, {
+        method: 'DELETE'
+        });
 
-        } catch (error) {
-        console.error('Ryhmän poistuminen epäonnistui:', error);
-        alert(error.message);
-        }
-    };
+    // Palataan ryhmien listaukseen
+    navigate('/ryhmat');
+
+    } catch (error) {
+    console.error('Ryhmän poistuminen epäonnistui:', error);
+    alert(error.message);
+    }
+};
+
+// Elokuvien hakeminen
+const searchMovies = async () => {
+    if (!searchTerm.trim()) {
+        setSearchMessage('Kirjoita hakusana.');
+        setSearchResults([]);
+        return;
+    }
+
+    try {
+        const data = await api(`/movies/search?q=${encodeURIComponent(searchTerm)}`);
+        setSearchResults(data.movies ?? []);
+        setSearchMessage('');
+    } catch (error) {
+        console.error('Elokuvien haku epäonnistui:', error);
+        setSearchResults([]);
+        setSearchMessage('Elokuvien haku epäonnistui.');
+    }
+};
+
+// Elokuvan lisääminen valittuun ryhmälistaan
+const saveMovieToList = async (movie, listId) => {
+
+    try {
+        await api(`/lists/${listId}/movies`, {
+            method: 'POST',
+            body: JSON.stringify({
+                movieId: movie.id,
+                title: movie.title,
+                posterPath: movie.poster_path,
+                releaseDate: movie.release_date
+            })
+        });
+
+        setMovieMessage('Elokuva lisättiin listalle!');
+
+    } catch (error) {
+        console.error('Elokuvan lisääminen listalle epäonnistui:', error);
+        setMovieMessage(error.message);
+    }
+};
    
-  return (
+return (
     <div>
         <div className="group-page">
 
@@ -144,7 +202,6 @@ const CreateGroupList = async (event) => {
 
         </div>
 
-        <div>
         <div className= "list-container">
             <h3>Ryhmän listat</h3>
 
@@ -187,6 +244,7 @@ const CreateGroupList = async (event) => {
                 type="text"
                 name="search"
                 placeholder="Hae elokuvia"
+                value={searchTerm}
 
                 // Tallennetaan hakusana searchTerm tilaan
                 onChange={(e) => setSearchTerm(e.target.value)}/> 
@@ -194,7 +252,24 @@ const CreateGroupList = async (event) => {
                 <button type="submit">Hae</button>
             </form>
 
-        </div>
+            {searchMessage && <p>{searchMessage}</p>}
+
+            {movieMessage && <p>{movieMessage}</p>}
+
+            {/* Hakutulokset */}
+            <div className='group-search-results'>
+                {searchResults.map((movie) => (
+                    <MovieCard
+                        key={movie.id}
+                        movie={movie}
+                        isLink={false}
+                        isLoggedIn={groups.is_member}
+                        groupLists={groupLists}
+                        onSelectList={saveMovieToList}
+                    />
+                ))}
+            </div>
+
         </div>
         </div>   
 
