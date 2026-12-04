@@ -1,5 +1,6 @@
 import express from 'express';
 import { create, list, show, leave, join, invite, openInvite, requestJoin, requests, approveRequest, rejectRequest } from '../controllers/groupController.js';
+import { createGroupList, getGroupListsController } from '../controllers/listController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
@@ -27,6 +28,12 @@ router.post('/:id/requests/:userId/reject', requireAuth, rejectRequest);
 
 // Yhden ryhmän tiedot, vaatii kirjautumisen
 router.get('/:id', requireAuth, show);
+
+// Listan luominen ryhmään, vaatii kirjautumisen
+router.post('/:id/lists', requireAuth, createGroupList);
+
+// Haetaan ryhmän listat, vaatii kirjautumisen
+router.get('/:id/lists', requireAuth, getGroupListsController);
 
 // Poistuminen ryhmästä, vaatii kirjautumisen
 router.delete('/:id/leave', requireAuth, leave);

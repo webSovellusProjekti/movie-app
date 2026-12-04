@@ -9,6 +9,7 @@ import movieRoutes from './routes/movieRoutes.js';
 import groupRoutes from './routes/groupRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import helmet from 'helmet';
+import listRoutes from './routes/listRoutes.js'
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use(sessionMiddleware);
 app.use('/api/auth', authRoutes); // autentikointi routet
 app.use('/api/movies', movieRoutes); // elokuvien routet
 app.use('/api/groups', groupRoutes); // ryhmien routet
+app.use('/api/lists', listRoutes); // listojen routet
 app.use('/api/reviews', reviewRoutes); // arvosteluiden routet
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
