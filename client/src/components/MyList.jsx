@@ -4,6 +4,7 @@ import MovieCard from '../components/MovieCard'
 import { api } from '../services/api'
 import { useState, useEffect } from 'react'
 import NewList from '../components/NewList'
+import { useNavigate } from 'react-router-dom'
 
 export default function MyList() {
     //Tilamuuttuja listahakuun
@@ -11,6 +12,8 @@ export default function MyList() {
     
     //Listojen elokuvat
     const [listMovies, setListMovies] = useState({})
+
+    const navigate = useNavigate();
 
     // Haetaan listat ja niiden elokuvat
     useEffect(() => {
@@ -74,12 +77,11 @@ export default function MyList() {
                             <p>Listalla ei ole vielä elokuvia.</p>
                         ) : (
                             listMovies[list.id].map(movie => (
-                                <MovieCard
-                                    key={movie.tmdb_id}
-                                    movie={{
-                                        id:movie.tmdb_id
-                                    }}
-                                />
+                                <p
+                                    onClick={() => navigate(`/movies/${movie.id}`)}>                                   
+                                    {movie.title}
+
+                                </p>
                             ))
                         )}
                     </div>

@@ -1,4 +1,6 @@
 import { pool } from '../db.js';
+import { getMovieDetails } from './tmdbService.js';
+
 
 // Luodaan käyttäjälle uusi lista
 export async function createList({ name, type, visibility, userId }) {
@@ -108,19 +110,18 @@ export async function getListMovies({ listId, userId }) {
         return { notFound: true };
     }
 
-    // Haetaan listan elokuvien TMDB-tunnisteet
     const result = await pool.query(
-        `SELECT
-            movies.id,
-            movies.tmdb_id
-         FROM list_items
-         JOIN movies ON list_items.movie_id = movies.id
-         WHERE list_items.list_id = $1
-         ORDER BY list_items.added_at DESC`,
+        `SELECT movies.tmdb_id
+        FROM list_items
+        JOIN movies ON list_items.movie_id = movies.id
+        WHERE list_items.list_id = $1
+        ORDER BY list_items.added_at DESC`,
         [listId]
     );
 
-    return {
-        movies: result.rows
-    };
+    const movies = await Promise.all(
+        result.rows.map(movie => getMovieDetails(movie.tmdb_id))
+    );
+
+    return { movies };
 }
