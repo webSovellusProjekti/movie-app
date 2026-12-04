@@ -78,3 +78,7 @@ Tila-sarake: läpäisty = ajettu ja toimi, ei testattu = ei vielä ajettu.
 | T21 | Virheenkäsittely: tuntematon /api-osoite palauttaa JSON 404, virheellinen JSON palauttaa 400, TMDB:n virhe palauttaa 502 (fetch mockattu) | automaattinen (Supertest) | paikallinen, CI | läpäisty |
 | T22 | Turvaotsakkeet: Content-Security-Policy sisältää cdn.jsdelivr.net ja image.tmdb.org, X-Content-Type-Options on nosniff | automaattinen (Supertest) | paikallinen, CI | läpäisty |
 | T23 | Arvostelureitit (julkaisu, muokkaus, poisto) ilman kirjautumista palauttavat 401 | automaattinen (Supertest) | paikallinen, CI | läpäisty |
+| T24 | Ylläpitäjä luo yksityiselle ryhmälle kutsulinkin, ja kutsulinkillä näkyy vain ryhmän nimi | automaattinen (Supertest) | paikallinen, CI | läpäisty |
+| T25 | Liittymispyynnön voi lähettää kutsulinkillä, toinen pyyntö palauttaa 409 ja pyynnön jättänyt ei näe yksityistä ryhmää | automaattinen (Supertest) | paikallinen, CI | läpäisty |
+| T26 | Odottavat pyynnöt näkee vain ylläpitäjä (muille 404) eikä lista sisällä sähköposteja, ja ei-ylläpitäjä ei voi hyväksyä pyyntöä | automaattinen (Supertest) | paikallinen, CI | läpäisty |
+| T27 | Hyväksyntä tekee käyttäjästä jäsenen, hylkäys ei, ja käsitelty pyyntö poistuu odottavien listalta (uusi käsittely palauttaa 404) | automaattinen (Supertest) | paikallinen, CI | läpäisty |

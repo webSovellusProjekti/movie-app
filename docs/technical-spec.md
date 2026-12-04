@@ -68,6 +68,12 @@ Istuntotaulu `user_sessions` on mukana `schema.sql`-tiedostossa. Lisäksi `conne
 | GET | /api/groups/:id | Ryhmän tiedot, jäsenlista vain jäsenille, yksityinen ryhmä ulkopuoliselle 404 | kyllä |
 | POST | /api/groups/:id/join | Liittyminen julkiseen ryhmään | kyllä |
 | DELETE | /api/groups/:id/leave | Ryhmästä poistuminen | kyllä |
+| POST | /api/groups/:id/invite | Kutsulinkin tokenin luonti tai nollaus, vain yksityisen ryhmän ylläpitäjä | kyllä |
+| GET | /api/groups/invite/:token | Ryhmän nimi kutsulinkin tokenilla, vain yksityiset ryhmät | kyllä |
+| POST | /api/groups/invite/:token/request | Liittymispyyntö yksityiseen ryhmään kutsulinkillä | kyllä |
+| GET | /api/groups/:id/requests | Ryhmän odottavat liittymispyynnöt, vain ylläpitäjä, muille 404 | kyllä |
+| POST | /api/groups/:id/requests/:userId/approve | Liittymispyynnön hyväksyntä, käyttäjä lisätään jäseneksi, vain ylläpitäjä | kyllä |
+| POST | /api/groups/:id/requests/:userId/reject | Liittymispyynnön hylkäys, vain ylläpitäjä | kyllä |
 
 ## Tietoturva
 
