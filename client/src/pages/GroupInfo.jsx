@@ -10,6 +10,15 @@ export default function GroupInfo() {
 
     const [groups, setGroups] = useState(null);
 
+    // Ryhmän listat
+    const [groupLists, setGroupLists] = useState([]);
+
+    // Uuden ryhmälistan nimi
+    const [newListName, setNewListName] = useState("");
+
+    // Ilmoitus listan luomisesta
+    const [listMessage, setListMessage] = useState("");
+
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -20,6 +29,14 @@ export default function GroupInfo() {
              const data = await api(`/groups/${id}`);
              //Sijoitetaan tieto group tilaan.
              setGroups(data.group);
+
+             // Haetaan listat vain, jos käyttäjä kuuluu ryhmään
+             if (data.group.is_member) {
+                const listData = await api (`/groups/${id}/lists`);
+                setGroupLists(listData.lists ?? []);
+             } else {
+                setGroupLists([]);
+             }
         
             } catch (error) {
                 console.error('Ryhmän tietojen haku epäonnistui:', error);
@@ -33,6 +50,37 @@ export default function GroupInfo() {
     if (!groups) {
         return <p>Ladataan ryhmän tietoja...</p>;
     }
+
+    // Uuden ryhmälistan luominen
+const CreateGroupList = async (event) => {
+    event.preventDefault();
+
+    if (!newListName.trim()) {
+        setListMessage('Anna listalle nimi.');
+        return;
+    }
+
+    try {
+        await api(`/groups/${id}/lists`, {
+            method: 'POST',
+            body: JSON.stringify({
+                name: newListName.trim()
+            })
+        });
+
+        // Haetaan päivitetty lista ryhmän listoista
+        const data = await api(`/groups/${id}/lists`);
+        setGroupLists(data.lists ?? []);
+
+        // Tyhjennetään lomake ja ilmoitus
+        setNewListName('');
+        setListMessage('Lista luotiin onnistuneesti!');
+
+    } catch (error) {
+        console.error('Ryhmän listan luominen epäonnistui:', error);
+        setListMessage(error.message);
+    }
+};
 
     // Ryhmään liittyminen
     const JoinGroup = async () => {
@@ -98,7 +146,37 @@ export default function GroupInfo() {
 
         <div>
         <div className= "list-container">
-            <h3>Suosikkilista</h3>
+            <h3>Ryhmän listat</h3>
+
+            {groups.is_member && (
+                <form onSubmit={CreateGroupList}>
+                    <input
+                        type="text"
+                        value={newListName}
+                        onChange={(e) => setNewListName(e.target.value)}
+                        placeholder="Uuden listan nimi"
+                        maxLength={100}
+                    />
+
+                    <button type="submit">Luo lista</button>
+                </form>
+            )}
+
+            {listMessage && <p>{listMessage}</p>}
+
+            {groups.is_member ? (
+                groupLists.length > 0 ? (
+                    groupLists.map((list) => (
+                        <div key ={list.id} className = "group-list">
+                            <h4>{list.name}</h4>
+                        </div>
+                    ))
+                ) : (
+                    <p>Ryhmällä ei ole vielä listoja.</p>
+                )
+            ) : (
+                <p>Liity ryhmään nähdäksesi sen listat.</p>
+            )}
             
             {/* enter painikkeen toimivuus */}
             <form onSubmit={(e) => {
