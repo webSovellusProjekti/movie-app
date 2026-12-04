@@ -8,9 +8,6 @@ export default function NewList() {
     //nimeen
     const [name, setName] = useState('')
     
-    //Kuvaukseen
-    const [type, setType] = useState('')
-    
     //Asetetaan julkiseksi automaattisesti
     const [visibility, setVisibility] = useState('public')
     
@@ -29,16 +26,13 @@ export default function NewList() {
                 method: 'POST', //Luodaan uusi lista
                 body: JSON.stringify ({ //Muuttaa listan tiedot json muotoon.
                 name: name,
-                type:'text',
                 visibility: visibility,
                 })
             });
     
             setSuccess('Lista luotu onnistuneesti!')
             setError('')
-            setName('')
-            setDescription('')
-    
+            setName('')    
         //Tyhjennetään lomake
         } catch (error){
             setError('Listan luominen epäonnistui.')
@@ -47,8 +41,8 @@ export default function NewList() {
     };
 
     return (
-
     <div>
+        <div className="Greate-container">
         <h3>Uusi lista</h3>
 
         <form onSubmit={newList}>
@@ -61,15 +55,6 @@ export default function NewList() {
             placeholder="Nimi..."
             rows={1}
             maxLength={100}  
-        />
-        <p>Kuvaus (vapaaehtoinen)</p>
-        <textarea
-            type="text"
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-            placeholder="Kirjoita kuvaus..."
-            rows={5}
-            maxLength={5000}       
         />
 
         <div className ="visbility-container">
@@ -94,6 +79,8 @@ export default function NewList() {
         {success && <p>{success}</p>}  
 
         </form>
+
+        </div>
     </div>
   )
 }
