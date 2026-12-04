@@ -60,7 +60,7 @@ export default function NewGroup() {
             onChange={(e) => setName(e.target.value)}
             placeholder="Nimi..."
             rows={1}
-            maxLenght={100}    
+            maxLength={100}    
         />
         <p>Kuvaus (vapaaehtoinen)</p>
         <textarea
@@ -69,7 +69,7 @@ export default function NewGroup() {
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Kirjoita kuvaus..."
             rows={5}
-            maxLenght={5000}        
+            maxLength={5000}        
         />
 
         <div className ="visbility-container">

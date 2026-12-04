@@ -72,8 +72,8 @@ export default function Groups() {
             
             {/* Käydään kaikki ryhmät läpi ja näytetään yksi kerrallaan */}
                 {filteredGroups.map((group) => (
-                    <div className = "searchGroups-container">
-                    <div key={group.id}
+                    <div key={group.id} className = "searchGroups-container">
+                    <div
                     onClick={() => navigate(`/ryhmat/${group.id}`)}>
                     <h4>{group.name}</h4>
                     {group.visibility === 'public' ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}
