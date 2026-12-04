@@ -4,29 +4,37 @@ import MovieCard from '../components/MovieCard'
 import { api } from '../services/api'
 import { useState, useEffect } from 'react'
 import NewList from '../components/NewList'
+import { useNavigate } from 'react-router-dom'
 
 export default function MyList() {
     //Tilamuuttuja listahakuun
     const [lists, setLists] = useState([]);
-
-    //Haetaan tietoja
-    const [searchTerm, setSearchTerm] = useState('');
-
-    //Listan kuvaukseen
-    const [description, setDescription] = useState('')
     
-    //Virheilmoitus
-    const [error, setError]= useState("");
-    
-    //Onnistuminen
-    const [success, setSuccess]= useState("");
+    //Listojen elokuvat
+    const [listMovies, setListMovies] = useState({})
 
-    //Näytetään listat
+    const navigate = useNavigate();
+
+    // Haetaan listat ja niiden elokuvat
     useEffect(() => {
         async function fetchLists() {
             try {
                 const data = await api('/lists')
-                setLists(data.lists ?? [])
+                const userLists = data.lists ?? []
+
+                setLists(userLists)
+
+                // Haetaan jokaisen listan elokuvat
+                const movieResults = await Promise.all(
+                    userLists.map(async (list) => {
+                        const movieData = await api(`/lists/${list.id}/movies`)
+
+                        return [list.id, movieData.movies ?? []]
+                    })
+                )
+
+                setListMovies(Object.fromEntries(movieResults))
+
             } catch (error) {
                 console.error('Listojen haku epäonnistui:', error)
             }
@@ -35,10 +43,33 @@ export default function MyList() {
         fetchLists()
     }, [])
 
+async function deleteList(id){
+    //Varmistusviesti listan poistamisesta
+    const confirmed = window.confirm('Haluatko varmasti poistaa tämän listan?');
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        await api(`/lists/${id}`, {
+            method:'DELETE'
+        });
+           
+    // Päivitetään näkymä ilman sivun uudelleenlatausta
+    setLists(lists.filter(list => list.id !== id));
+
+    } catch (error) {
+        console.error('Listan poistaminen onnistui', error);
+        alert(error.message)
+    }
+}
+
 
   return (
     <div>
-        <h3>Listat</h3>
+        <div className="list-container">
+        <h2>Listat</h2>
 
         {lists.length === 0 ? (
             <p>Et ole vielä luonut listoja.</p>
@@ -47,10 +78,36 @@ export default function MyList() {
                 <div 
                     key={list.id}>
                     <h3>{list.name}</h3>
-                    <p>{list.visibility}</p>
+
+                    
+                    <p>{list.visibility== 'public'
+                        ? 'Julkinen ryhmä'
+                        : 'Yksityinen ryhmä'}
+                    </p>
+
+                    {/* Näytetään elokuvat */}
+                    <div className="oneList-container">
+                        {(listMovies[list.id] ?? []).length === 0 ? (
+                            <p>Listalla ei ole vielä elokuvia.</p>
+                        ) : (
+                            listMovies[list.id].map(movie => (
+                                <p
+                                    onClick={() => navigate(`/movies/${movie.id}`)}>                                   
+                                    {movie.title}
+
+                                </p>
+                            ))
+                        )}
+                    </div>
+                    
+                    <button onClick={() => deleteList(list.id)}>
+                        Poista lista
+                    </button>
+
                 </div>
             ))
         )}
+        </div>
     </div>
   )
 }

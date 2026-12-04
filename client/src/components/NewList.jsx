@@ -9,7 +9,7 @@ export default function NewList() {
     const [name, setName] = useState('')
     
     //Kuvaukseen
-    const [description, setDescription] = useState('')
+    const [type, setType] = useState('')
     
     //Asetetaan julkiseksi automaattisesti
     const [visibility, setVisibility] = useState('public')
@@ -20,40 +20,40 @@ export default function NewList() {
     //Onnistuminen
     const [success, setSuccess]= useState("");
 
-     const newList = async (event) => {
-            event.preventDefault();
+    const newList = async (event) => {
+        event.preventDefault();
     
-            try {
-                //Lähetetään pyyntö backendille
-                await api ('/lists', {
-                    method: 'POST', //Luodaan uusi lista
-                    body: JSON.stringify ({ //Muuttaa listan tiedot json muotoon.
-                    name: name,
-                    type:'custom',
-                    visibility: visibility,
-                    })
-                });
+        try {
+            //Lähetetään pyyntö backendille
+            await api ('/lists', {
+                method: 'POST', //Luodaan uusi lista
+                body: JSON.stringify ({ //Muuttaa listan tiedot json muotoon.
+                name: name,
+                type:'text',
+                visibility: visibility,
+                })
+            });
     
-                setSuccess('Lista luotu onnistuneesti!')
-                setError('')
-                setName('')
-                setDescription('')
+            setSuccess('Lista luotu onnistuneesti!')
+            setError('')
+            setName('')
+            setDescription('')
     
-            //Tyhjennetään lomake
-            } catch (error){
-                console.log('Listan luominen epäonnistui', error)
-                setError('Listan luominen epäonnistui.')
-                setSuccess('')
-            }
-        };
-  return (
+        //Tyhjennetään lomake
+        } catch (error){
+            setError('Listan luominen epäonnistui.')
+            setSuccess('')
+        }
+    };
+
+    return (
 
     <div>
-        <h3>Uusi ryhmä</h3>
+        <h3>Uusi lista</h3>
 
         <form onSubmit={newList}>
 
-        <p>Ryhmän nimi</p>
+        <p>Listan nimi</p>
         <input
             type="text"
             value={name}
@@ -65,13 +65,16 @@ export default function NewList() {
         <p>Kuvaus (vapaaehtoinen)</p>
         <textarea
             type="text"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            value={type}
+            onChange={(e) => setType(e.target.value)}
             placeholder="Kirjoita kuvaus..."
             rows={5}
             maxLength={5000}       
         />
-        
+
+        <div className ="visbility-container">
+        <p>Valitse</p>
+
         {/* Painikkeet julkisuudesta */}
         <button type= "button" onClick = {() => setVisibility('public')}>
             Julkinen
@@ -81,6 +84,7 @@ export default function NewList() {
             Yksityinen
         </button>
 
+        </div>
         <button type= "submit">
             Tallenna
         </button>

@@ -176,7 +176,7 @@ export default function List() {
             </button>
         </div>
     )}    
-        <div className="movies-container">
+        <div className="list-container">
               
             {/* Haetaan elokuvien tiedot */}  
             {movies.map((movie) => (  
