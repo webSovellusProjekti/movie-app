@@ -39,6 +39,8 @@ erDiagram
     USERS ||--o{ GROUP_MEMBERS : jasen
     GROUPS ||--o{ GROUP_MEMBERS : sisaltaa
     USERS ||--o{ GROUPS : luo
+    USERS ||--o{ GROUP_JOIN_REQUESTS : pyytaa
+    GROUPS ||--o{ GROUP_JOIN_REQUESTS : saa
 
     GROUPS {
         int id PK
@@ -46,6 +48,7 @@ erDiagram
         text description
         string visibility "public, private"
         int created_by FK
+        string invite_token UK "null jos kutsulinkkia ei ole luotu"
         timestamp created_at
     }
     GROUP_MEMBERS {
@@ -53,6 +56,12 @@ erDiagram
         int user_id PK, FK
         string role "member, moderator, admin"
         timestamp joined_at
+    }
+    GROUP_JOIN_REQUESTS {
+        int group_id PK, FK
+        int user_id PK, FK
+        string status "pending, approved, rejected"
+        timestamp created_at
     }
 ```
 
@@ -108,6 +117,8 @@ erDiagram
 - Yksi käyttäjä voi arvostella saman elokuvan vain kerran: lisätään UNIQUE (user_id, movie_id).
 - Ryhmän jäsenyys on liitostaulussa GROUP_MEMBERS, jonka pääavain on (group_id, user_id). Näin sama käyttäjä voi kuulua useaan ryhmään, mutta samaan ryhmään vain kerran.
 - Julkinen tai yksityinen ryhmä (F8, F17) on GROUPS.visibility-kentässä.
+- Yksityiseen ryhmään liitytään kutsulinkillä: GROUPS.invite_token on arvaamaton satunnainen merkkijono (48 merkkiä), jonka ryhmän ylläpitäjä luo tai nollaa. Yksityinen ryhmä palauttaa muille kuin jäsenille 404, jotta ryhmän olemassaolo ei paljastu.
+- Liittymispyynnöt ovat omassa GROUP_JOIN_REQUESTS-taulussa eivätkä GROUP_MEMBERS-taulussa, koska pyyntö ja jäsenyys ovat eri asioita. Pääavain (group_id, user_id) sallii yhden pyyntörivin käyttäjää kohti. Ylläpitäjän hyväksyntä päivittää pyynnön tilan ja lisää käyttäjän GROUP_MEMBERS-tauluun roolilla member samassa tietokantatransaktiossa.
 - Ryhmän ylläpidon automaattinen siirto, kun ainoa ylläpitäjä poistuu, toteutetaan sovelluslogiikassa, ei tietokannassa (ei vielä vaatimuksissa).
 - Toivelista ja vakiolista ovat LISTS-taulussa tyypeillä watchlist ja favorites (ei vielä vaatimuksissa, F6 kattaa vain "käyttäjä voi tehdä listan"). Käyttäjälle luodaan ne rekisteröitymisen yhteydessä.
 - Listan jakaminen linkillä (F21) toteutetaan share_token-kentällä: arvaamaton satunnainen merkkijono, jonka tietävä näkee listan ilman kirjautumista.
