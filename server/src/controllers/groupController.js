@@ -59,7 +59,7 @@ export async function show(req, res) {
 
   // Vain numeromuotoinen tunniste hyväksytään
   if (!/^\d+$/.test(id)) { // Tarkistaa onko id pelkkä numero
-    return res.status(404).json({
+    return res.status(400).json({
       error: 'Virheellinen ryhmän tunniste.'
     });
   }
