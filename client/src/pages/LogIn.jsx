@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthProvider'
 import './Auth.css'
 
@@ -7,6 +7,9 @@ export default function LogIn() {
 
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  const location =useLocation();
+  const from = location.state?.from?.pathname || '/';
 
   const [formData, setFormData] = useState({
     username: "",
@@ -49,8 +52,8 @@ export default function LogIn() {
       // Lähetetään kirjautumistiedot backendille
       await login(formData.username, formData.password);
 
-      // Ohjataan käyttäjä etusivulle onnistuneen kirjautumisen jälkeen
-      navigate('/');
+      // Palataan sivulle, jolta käyttäjä tuli
+      navigate(from, { replace: true });
 
     } catch (err) {
       setError(err.message || "Kirjautuminen epäonnistui.");
@@ -67,6 +70,10 @@ export default function LogIn() {
     <div className="auth-page">
       <div className="auth-card">
         <h2>Kirjaudu sisään</h2>
+
+        {location.state?.from && (
+          <p>Kirjautuminen vaaditaan</p>
+        )}
         
         <form className="auth-form" onSubmit={handleSubmit}>
           <label>Käyttäjänimi</label>
