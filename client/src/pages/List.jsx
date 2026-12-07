@@ -146,6 +146,7 @@ export default function List() {
             ))}
       
         </div>
+    
     <NewList/>
 
     </div>
