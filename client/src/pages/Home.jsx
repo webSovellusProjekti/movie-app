@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react'
 import MovieCard from '../components/MovieCard'
 import { api } from '../services/api' //api-funktion käyttämiseen
 import './Home.css'
+import { useAuth } from '../context/AuthProvider' //Kirjautuneen tarkistukseen
+
 
 export default function Home() {
   //Tuodaan elokuvien tiedot, yksi kerrallaan
@@ -36,6 +38,15 @@ export default function Home() {
   const currentMovies = movies.slice(indexOfFirstMovie, indexOfLastMovie)
 
   const totalPages = Math.ceil(movies.length / moviesPerPage)
+
+  // Käyttäjän omat listat
+  const [userLists, setUserLists] = useState([])
+  
+  //Tarkistetaan kirjautuminen
+  const { user } = useAuth();
+
+  // Onnistuneesta elokuvan lisäämisestä listalle
+  const [successMovieId, setSuccessMovieId] = useState(null);
 
   //Haetaan elokuvien tiedot Backendin kautta
   async function fetchMovies() {
@@ -128,9 +139,49 @@ export default function Home() {
     fetchMovies();
     }, []); 
 
+  // Haetaan käyttäjän omat listat
+  useEffect(() => {
+    if (!user) {
+    setUserLists([]);
+    return;
+    }
+  
+    async function fetchUserLists() {
+      try {
+        const data = await api('/lists');
+        setUserLists(data.lists ?? []);
+      } catch (error) {
+        console.error('Listojen hakeminen epäonnistui:', error);
+        setUserLists([]);
+      }
+    }
+  
+    fetchUserLists();
+    }, [user]);
 
-  return (
-    <div className="search-container">
+    // Tallennetaan elokuva valittuun listaan
+    async function saveMovieToList(movie, listId) {
+      try {
+        await api(`/lists/${listId}/movies`, {
+          method: 'POST',
+          body: JSON.stringify({
+          movieId: movie.id,
+          title: movie.title,
+          posterPath: movie.poster_path,
+          releaseDate: movie.release_date
+          })
+      });
+
+      setSuccessMovieId(movie.id);
+      console.log('Elokuvan lisäys onnistui!');
+
+      } catch (error) {
+        console.error('Elokuvan lisääminen listalle epäonnistui:', error);
+      }
+  }
+
+return (
+  <div className="search-container">
       <h2>Elokuvat</h2>
       <h5>Voit hakea elokuvia nimellä, näyttelijällä, ohjaajalla tai kategorialla</h5>
 
@@ -179,14 +230,18 @@ export default function Home() {
 
         <div className="movies-container">
         
-          {/* Haetaan elokuvien tiedot */}  
+          {/* Haetaan elokuvien tiedot movieCardista ja näytetään valikko listoille */}  
           {currentMovies.map((movie) => (  
             <MovieCard 
-              key={movie.id} 
-              movie={movie} 
+            key={movie.id} 
+            movie={movie}
+            isLoggedIn={!!user}
+            onSelectList={saveMovieToList}
+            groupLists={userLists}
+            success={successMovieId === movie.id}
             />
-          ))}
-
+        ))}
+      
         </div>
 
         <div className="pages">
@@ -223,7 +278,7 @@ export default function Home() {
 
         </div>
 
-    </div>
+  </div>
 
   )
 }
