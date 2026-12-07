@@ -14,6 +14,7 @@ import Groups from './pages/Groups'
 import GroupInfo from './pages/GroupInfo'
 import List from './pages/List'
 import ProtectedRoute from './routes/ProtectedRoutes'
+import SharedList from './pages/SharedList'
 
 function App() {
 
@@ -29,6 +30,7 @@ function App() {
             <Route path="/rekisterointi" exact element= {<Register />} />
             <Route path="/movies/:id" exact element={<MovieInfo />} />
             <Route path="/*" exact element={<NotFound />} />
+            <Route path="/jaettu/:id" exact element={<SharedList />} />
             <Route path="/ryhmat" exact element= {
               <ProtectedRoute>
                 <Groups/>

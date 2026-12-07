@@ -188,3 +188,34 @@ export async function deleteList({ listId, userId }) {
 
     return { deleted: true };
 }
+
+// Haetaan julkinen lista ja sen elokuvat
+export async function getPublicList(listId) {
+
+  // Haetaan listan tiedot vain, jos lista on julkinen
+  const listResult = await pool.query(
+    `SELECT id, name, type, visibility, user_id
+     FROM lists
+     WHERE id = $1 AND visibility = 'public'`,
+    [listId]
+  );
+
+  // Tarkistetaan, löytyikö julkinen lista
+  if (listResult.rows.length === 0) {
+    return null;
+  }
+
+  const list = listResult.rows[0];
+
+  // Haetaan listaan kuuluvat elokuvat
+  const movies = await getListMovies({
+    listId,
+    userId: list.user_id
+  });
+
+  // Palautetaan listan tiedot ja elokuvat
+  return {
+    list,
+    movies: movies.movies
+  };
+}
