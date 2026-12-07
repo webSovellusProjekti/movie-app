@@ -181,8 +181,10 @@ export default function Home() {
         
           {/* Haetaan elokuvien tiedot */}  
           {currentMovies.map((movie) => (  
-            <MovieCard key={movie.id} 
-            movie={movie} />
+            <MovieCard 
+              key={movie.id} 
+              movie={movie} 
+            />
           ))}
 
         </div>

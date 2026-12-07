@@ -1,40 +1,75 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import './MovieCard.css'
 
-export default function MovieCard({movie, onAdd, isLoggedIn}) {
-        //Katsotaan elokuvanm url osite ja jos ei löydy niin arvoksi null
-        const posterUrl = movie.poster_path 
-        ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` 
-        : null;
+export default function MovieCard({movie, isLoggedIn, groupLists = [], onSelectList, isLink = true }) {
+    //Katsotaan elokuvanm url osite ja jos ei löydy niin arvoksi null
+    const posterUrl = movie.poster_path 
+    ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` 
+    : null;
 
-  return (
-    //Elokuvakortille oma linkki, josta näkee elokuvan tiedot
-    <Link to = {`/movies/${movie.id}`}
-        className= "movie-card">
-            {posterUrl &&(
-                <img src={posterUrl} 
-                alt={movie.title}
-                />
+    // Pudotusvalikon avaaminen ja sulkeminen
+    const [showLists, setShowLists] = useState(false);
+
+    // Kortin sisältö
+    const cardContent = (
+        <>
+            {posterUrl && (
+                <img src={posterUrl} alt={movie.title} />
             )}
-        <h3>{movie.title}</h3>
-        <p>{movie.release_date?.slice(0,4)}</p>
 
-        {/* Lisätään elokuva listalle */}
-        {isLoggedIn && (
-            <button 
-                type="button"
-                onClick={(a) => {
-                    //estää painikkeen oletustoiminnon
-                    a.preventDefault()
-                    //estää painikkeen klikkausta avaamasta elokuvan sivua
-                    a.stopPropagation()
-                    onAdd(movie)
-                }}          
-            >
-                Lisää listalle
-            </button>
+            <h3>{movie.title}</h3>
+            <p>{movie.release_date?.slice(0, 4)}</p>
+        </>
+    );
+
+return (
+    <div className="movie-card-wrapper">
+
+        {isLink ? (
+            <Link to={`/movies/${movie.id}`} className="movie-card">
+                {cardContent}
+            </Link>
+        ) : (
+            <div className="movie-card">
+                {cardContent}
+            </div>
         )}
-    </Link>
+
+        {isLoggedIn && onSelectList && (
+            <div className="movie-card-add">
+
+                <button
+                    type="button"
+                    onClick={() => setShowLists(!showLists)}
+                >
+                    Lisää listalle
+                </button>
+
+                {showLists && (
+                    <select
+                        defaultValue=""
+                        onChange={(e) => {
+                            if (e.target.value) {
+                                onSelectList(movie, e.target.value);
+                                setShowLists(false);
+                            }
+                        }}
+                    >
+                        <option value="" disabled>
+                            Valitse ryhmälista
+                        </option>
+
+                        {groupLists.map((list) => (
+                            <option key={list.id} value={list.id}>
+                                {list.name}
+                            </option>
+                        ))}
+                    </select>
+                )}
+
+            </div>
+        )}
+    </div>
 );
 };
