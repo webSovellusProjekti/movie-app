@@ -39,7 +39,6 @@ return (
     <div> 
         <MyList/>
         <NewList/>
-    </div>
-    
+    </div> 
   )
 }

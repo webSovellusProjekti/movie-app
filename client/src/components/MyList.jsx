@@ -44,9 +44,12 @@ export default function MyList() {
         fetchLists()
     }, [])
 
+
 async function deleteList(id){
     //Varmistusviesti listan poistamisesta
-    const confirmed = window.confirm('Haluatko varmasti poistaa tämän listan?');
+    const confirmed = window.confirm(
+        'Haluatko varmasti poistaa tämän listan?'
+    );
 
     if (!confirmed) {
         return;
@@ -68,25 +71,25 @@ async function deleteList(id){
 
 
 return (
-    <div className="list-page">
-            
-        {/* Kaikkia listoja ympäröivä palkki */}
-        <div className="lists-container">  
+    <div className="lists-container">  
 
-            <h2>Listat</h2>
+        <div className= "list-columns">
 
-            {lists.length === 0 ? (
-                <p>Et ole vielä luonut listoja.</p>
+            {/* Julkiset lista */}
+            <div className="list-section">
+                <h3>Julkiset listat</h3>
+
+            {lists.filter(list => list.visibility === 'public').length === 0 ? (
+                <p>Ei julkisia listoja.</p>
             ) : (
-            lists.map((list) => (
-                <div key={list.id} className="oneList-container">
+                lists
+                    .filter(list => list.visibility === 'public')
+                    .map(list => (
+                    <div key={list.id} className="oneList-container">
 
                     <h3>{list.name}</h3>
                     
-                    <p>{list.visibility== 'public'
-                        ? 'Julkinen ryhmä'
-                        : 'Yksityinen ryhmä'}
-                    </p>
+                    <p>Julkinen lista</p>
 
                     <h6>Listan elokuvat</h6>
 
@@ -104,6 +107,7 @@ return (
                             ))
                         )}
                     </div>
+                
                     
                     <button onClick={() => deleteList(list.id)}>
                         Poista lista
@@ -112,7 +116,50 @@ return (
                 </div>
             ))
         )}
+    </div>
+    
+
+    {/* Yksityiset listat */}
+    <div className="list-section">
+        <h3>Yksityiset listat</h3>
+
+        {lists.filter(list => list.visibility === 'private').length === 0 ? (
+            <p>Ei yksityisiä listoja.</p>
+        ) : (
+            lists
+                .filter(list => list.visibility === 'private')
+                .map(list => (
+                    <div key={list.id} className="oneList-container">
+
+                        <h3>{list.name}</h3>
+
+                        <p>Yksityinen lista</p>
+
+                        <h6>Listan elokuvat</h6>
+
+                        {(listMovies[list.id] ?? []).length === 0 ? (
+                            <p>Listalla ei ole vielä elokuvia.</p>
+                        ) : (
+                            listMovies[list.id].map(movie => (
+                                <p
+                                    key={movie.id}
+                                    onClick={() => navigate(`/movies/${movie.id}`)}
+                                >
+                                    {movie.title}
+                                </p>
+                            ))
+                        )}
+
+                        <button onClick={() => deleteList(list.id)}>
+                            Poista lista
+                        </button>
+
+                    </div>
+                ))
+            )}
+            </div>
+
         </div>
     </div>
-  )
+)
 }
