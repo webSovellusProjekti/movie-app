@@ -54,6 +54,12 @@ export default function LogIn() {
 
     } catch (err) {
       setError(err.message || "Kirjautuminen epäonnistui.");
+
+      // Tyhjennetään kirjautumiskentät
+      setFormData({
+        username: "",
+        password: ""
+      });
   }
 };
 
