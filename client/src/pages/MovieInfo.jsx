@@ -20,6 +20,9 @@ export default function MovieInfo() {
 
     //Haetaan näyttelijöiden tiedot
     const [actors, setActors] = useState([]);
+
+    // Haetaan ohjaajien tiedot
+    const [directors, setDirectors] = useState([]);
     
     useEffect(() => {
 
@@ -31,6 +34,13 @@ export default function MovieInfo() {
 
             //tallennetaan tietoihin elokuvan henkilötiedot ja näyttelijät ja jos ei löydy niin tyhjä taulukko
             setActors(data.movie.credits.cast ?? []);
+
+            //etsitään ohjaaja elokuvan henkilöstötiedoista
+            const directorInfo = data.movie.credits.crew?.filter(
+                (person) => person.job === 'Director'
+            );
+
+            setDirectors(directorInfo ?? []);
         } 
         //Käynnistetään haku, kun sivu latautuu
         fetchMovie();
@@ -78,6 +88,21 @@ export default function MovieInfo() {
                                 </li>
                             ))}
                         </ul>
+
+                        <h4>Ohjaaja</h4>
+                        
+                        {directors.length > 0 ? (
+                            <ul>
+                                {directors.map((director) => (
+                                    <li key={director.id}>
+                                        {director.name}
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p>Ohjaajaa ei ole saatavilla.</p>
+                        )    
+                        }
                     </div>
 
                 </div>
