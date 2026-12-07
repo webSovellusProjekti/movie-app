@@ -69,6 +69,12 @@ describe('ryhmien kulku kahdella käyttäjällä', () => {
     expect(res.status).toBe(404);
   });
 
+  it('virheellinen ryhmän tunniste palauttaa 400', async () => {
+    const res = await b.get('/api/groups/abc');
+
+    expect(res.status).toBe(400);
+  });
+
   it('ulkopuolinen ei näe julkisen ryhmän jäsenlistaa eikä sähköposteja', async () => {
     const res = await b.get(`/api/groups/${publicId}`);
 
