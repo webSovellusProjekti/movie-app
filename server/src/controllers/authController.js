@@ -84,17 +84,13 @@ export async function register(req, res) {
       });
     }
 
-    console.error('Registration failed:', err);
-
-    return res.status(500).json({
-      error: 'Rekisteröinti epäonnistui.'
-    });
+    // Muut virheet välitetään keskitetylle virheenkäsittelijälle
+    throw err;
   }
 }
 
 // Kirjautuminen
 export async function login(req, res) {
-  try {
     const { username, password } = req.body;
 
     if (
@@ -128,19 +124,11 @@ export async function login(req, res) {
         username: user.username,
         role: user.role
       }
-    });
-  } catch (err) {
-    console.error('Login failed:', err);
-
-    return res.status(500).json({
-      error: 'Kirjautuminen epäonnistui.'
-    });
-  }
+  });
 }
 
 // Hakee kirjautuneen käyttäjän tiedot
 export async function getCurrentUser(req, res) {
-  try {
     const user = await getUserById(req.session.user.id);
 
     // Käyttäjää ei enää löydy tietokannasta
@@ -158,13 +146,6 @@ export async function getCurrentUser(req, res) {
         role: user.role
       }
     });
-  } catch (err) {
-    console.error('Fetching current user failed:', err);
-
-    return res.status(500).json({
-      error: 'Käyttäjätietojen hakeminen epäonnistui.'
-    });
-  }
 }
 
 // Uloskirjautuminen
@@ -190,7 +171,6 @@ export function logout(req, res) {
 
 // Käyttäjätilin poistaminen
 export async function deleteAccount(req, res) {
-  try {
     // Poistetaan kirjautuneen käyttäjän oma tili
     const userId = req.session.user.id;
 
@@ -214,11 +194,4 @@ export async function deleteAccount(req, res) {
         message: 'Käyttäjätili poistettiin onnistuneesti.'
       });
     });
-  } catch (err) {
-    console.error('Account deletion failed:', err);
-
-    return res.status(500).json({
-      error: 'Käyttäjätilin poistaminen epäonnistui.'
-    });
-  }
 }
