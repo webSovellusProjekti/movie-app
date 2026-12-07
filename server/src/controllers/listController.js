@@ -1,7 +1,8 @@
 // Vastaanottaa listoihin liittyvät HTTP-pyynnöt
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
 
-import { createList, getUserLists, movieAddition, getListMovies, deleteList, getPublicList } from '../services/listService.js';
+import { createList, getUserLists, movieAddition, getListMovies, deleteList, getPublicList, getGroupLists } from '../services/listService.js';
+import { getGroupForUser } from '../services/groupService.js';
 
 const VISIBILITIES = ['public', 'private'];
 

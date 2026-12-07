@@ -107,6 +107,10 @@ return (
 
                     <h3>{list.name}</h3>
                     
+                    <button onClick={() => shareList(list.id)}>
+                        Jaa lista
+                    </button>
+                    
                     <p>Julkinen lista</p>
 
                     <h6>Listan elokuvat</h6>
@@ -125,10 +129,6 @@ return (
                             ))
                         )}
                     </div>
-                
-                    <button onClick={() => shareList(list.id)}>
-                        Jaa lista
-                    </button>
 
                     <button onClick={() => deleteList(list.id)}>
                         Poista lista
@@ -158,7 +158,6 @@ return (
                             Jaa lista
                         </button>
 
-
                         <p>Yksityinen lista</p>
 
                         <h6>Listan elokuvat</h6>
@@ -176,10 +175,6 @@ return (
                                 </p>
                             ))
                         )}
-
-                        <button onClick={() => shareList(list.id)}>
-                            Jaa lista
-                        </button>
 
                         <button onClick={() => deleteList(list.id)}>
                             Poista lista
