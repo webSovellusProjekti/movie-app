@@ -192,3 +192,20 @@ CREATE TABLE IF NOT EXISTS user_sessions (
 -- Indeksi vanhentuneiden istuntojen hakemiseen
 CREATE INDEX IF NOT EXISTS "IDX_session_expire"
 ON user_sessions (expire);
+
+-- Yksityisen ryhmän kutsulinkin tunniste (satunnainen, arvaamaton)
+ALTER TABLE public."groups" ADD COLUMN IF NOT EXISTS invite_token varchar(64) NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS groups_invite_token_key
+ON public."groups" (invite_token) WHERE invite_token IS NOT NULL;
+
+-- Liittymispyynnöt yksityisiin ryhmiin (hyväksyntä ylläpitäjältä)
+CREATE TABLE IF NOT EXISTS public.group_join_requests (
+    group_id int4 NOT NULL,
+    user_id int4 NOT NULL,
+    status varchar(10) DEFAULT 'pending' NOT NULL,
+    created_at timestamptz DEFAULT now() NOT NULL,
+    CONSTRAINT group_join_requests_pk PRIMARY KEY (group_id, user_id),
+    CONSTRAINT group_join_requests_status_check CHECK (status IN ('pending', 'approved', 'rejected')),
+    CONSTRAINT group_join_requests_group_id_fk FOREIGN KEY (group_id) REFERENCES public."groups"(id) ON DELETE CASCADE,
+    CONSTRAINT group_join_requests_user_id_fk FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE
+);
