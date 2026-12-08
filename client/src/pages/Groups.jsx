@@ -105,29 +105,37 @@ export default function Groups() {
             <div className={`group-column public-column ${activeTab === 'public' ? 'tab-active' : ''}`}>
                 <h2>Julkiset</h2>
 
-                {publicGroups.map((group) => (
-                    <div key={group.id} className="searchGroups-container">
-                        <div onClick={() => navigate(`/ryhmat/${group.id}`)}>
-                            <h4>{group.name}</h4>
-                            <p>{group.description}</p>
+                {publicGroups.length === 0 ? (
+                    <p className="no-results">Ei haku tuloksia</p>
+                ) : (
+                    publicGroups.map((group) => (
+                        <div key={group.id} className="searchGroups-container">
+                            <div onClick={() => navigate(`/ryhmat/${group.id}`)}>
+                                <h4>{group.name}</h4>
+                                <p>{group.description}</p>
+                            </div>
                         </div>
-                    </div>
-                ))}
+                    ))
+                )}
             </div>
 
             {/* Yksityiset ryhmät */}
             <div className={`group-column private-column ${activeTab === 'private' ? 'tab-active' : ''}`}>
                 <h2>Yksityiset</h2>
 
-                {privateGroups.map((group) => (
-                    <div key={group.id} className="searchGroups-container">
-                        <div onClick={() => navigate(`/ryhmat/${group.id}`)}>
-                            <h4>{group.name}</h4>
-                            <p>{group.description}</p>
+                {privateGroups.length === 0 ? (
+                    <p className="no-results">Ei haku tuloksia</p>
+                ) : (
+                    privateGroups.map((group) => (
+                        <div key={group.id} className="searchGroups-container">
+                            <div onClick={() => navigate(`/ryhmat/${group.id}`)}>
+                                <h4>{group.name}</h4>
+                                <p>{group.description}</p>
+                            </div>
                         </div>
-                    </div>
-                ))}
-            </div>
+                    ))
+                )}
+                            </div>
 
         </div> 
 

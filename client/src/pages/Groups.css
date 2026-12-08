@@ -59,6 +59,12 @@
     display: none;
 }
 
+.no-results {
+    text-align: center;
+    margin: 3rem 0;
+    font-size: large;
+}
+
 @media (max-width: 48rem) {
     .groups-tabs {
         display: flex;
