@@ -1,11 +1,41 @@
-.Greate-container{
-    display:block;
-    gap: 1rem;
+.Greate-container {
+    display: block;
+    gap: var(--spacing-medium);
     margin-top: 3rem;
     margin-right: 3rem;
     margin-left: 3rem;
 }
-.visbility-container{
-    margin-bottom: 1rem;
+
+.visbility-container {
+    margin-bottom: var(--spacing-medium);
     margin-top: 2rem;
+}
+
+/* Ryhmän näkyvyyden valintapainikkeet */
+.visibility-button {
+    padding: var(--button-padding);
+    margin-right: var(--spacing-small);
+    border: var(--button-border);
+    border-radius: var(--button-radius);
+    background-color: var(--button-background);
+    color: var(--button-text);
+    font-size: var(--font-size-medium);
+    transition: var(--transition-normal);
+}
+
+/* Hiiren ollessa painikkeen päällä */
+.visibility-button:hover {
+    background-color: var(--button-background-hover);
+}
+
+/* Valittu vaihtoehto */
+.visibility-button.selected {
+    background-color: var(--color-gray-dark);
+    color: var(--color-white);
+    border: var(--border-width) solid var(--color-black);
+}
+
+/* Valitun painikkeen hover */
+.visibility-button.selected:hover {
+    background-color: var(--color-gray-dark);
 }

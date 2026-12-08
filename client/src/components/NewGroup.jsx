@@ -79,11 +79,15 @@ export default function NewGroup({ onGroupCreated }) {
         <p>Valitse</p>
 
         {/* Painikkeet julkisuudesta */}
-        <button type= "button" onClick = {() => setVisibility('public')}>
+        <button type= "button" 
+        className={visibility === 'public' ? 'visibility-button selected' : 'visibility-button'}
+        onClick = {() => setVisibility('public')}>
             Julkinen
         </button>
 
-        <button type= "button" onClick = {() => setVisibility('private')}>
+        <button type= "button"
+        className={visibility === 'private' ? 'visibility-button selected' : 'visibility-button'}
+        onClick = {() => setVisibility('private')}>
             Yksityinen
         </button>
 
