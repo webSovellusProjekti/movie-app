@@ -53,3 +53,33 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Mobiilin välilehdet */
+.groups-tabs {
+    display: none;
+}
+
+@media (max-width: 48rem) {
+    .groups-tabs {
+        display: flex;
+        gap: var(--spacing-small);
+        margin: var(--spacing-medium);
+    }
+
+    .groups-tabs button {
+        flex: 1;
+    }
+
+    .groups-tabs button.active {
+        background-color: var(--color-gray-dark);
+        color: var(--color-white);
+    }
+
+    .group-column {
+        display: none;
+    }
+
+    .group-column.tab-active {
+        display: block;
+    }
+}

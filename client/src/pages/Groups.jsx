@@ -16,6 +16,8 @@ export default function Groups() {
     // Näytettävät ryhmät
     const [filteredGroups, setFilteredGroups] = useState([])
 
+    const [activeTab, setActiveTab] = useState('public')
+
     const navigate = useNavigate();
 
     //Suoritetaan ensimmäisenä sivun lataamisesta
@@ -77,11 +79,30 @@ export default function Groups() {
             </form>
 
         </div>
-            
+
+        {/* Mobiilin välilehdet */}
+        <div className="groups-tabs">
+            <button
+                type="button"
+                className={activeTab === 'public' ? 'active' : ''}
+                onClick={() => setActiveTab('public')}
+            >
+                Julkiset ({publicGroups.length})
+            </button>
+
+            <button
+                type="button"
+                className={activeTab === 'private' ? 'active' : ''}
+                onClick={() => setActiveTab('private')}
+            >
+                Yksityiset ({privateGroups.length})
+            </button>
+        </div>
+                    
         <div className="groups-columns">
 
             {/* Julkiset ryhmät */}
-            <div className="group-column">
+            <div className={`group-column public-column ${activeTab === 'public' ? 'tab-active' : ''}`}>
                 <h2>Julkiset</h2>
 
                 {publicGroups.map((group) => (
@@ -95,7 +116,7 @@ export default function Groups() {
             </div>
 
             {/* Yksityiset ryhmät */}
-            <div className="group-column">
+            <div className={`group-column private-column ${activeTab === 'private' ? 'tab-active' : ''}`}>
                 <h2>Yksityiset</h2>
 
                 {privateGroups.map((group) => (
