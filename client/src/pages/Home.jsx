@@ -160,8 +160,9 @@ export default function Home() {
   
     fetchUserLists();
     }, [user]);
-// Haetaan käyttäjän ryhmien listat
-useEffect(() => {
+
+  // Haetaan käyttäjän ryhmien listat
+  useEffect(() => {
     if (!user) {
         setGroupLists([]);
         return;

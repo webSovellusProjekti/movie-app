@@ -58,8 +58,9 @@ return (
                             }
                         }}
                     >
-
-                        <optgroup label="henkilökohtaiset listat">
+                        <option value="" disabled>Käyttäjän listat</option>
+                        
+                        <optgroup label="Käyttäjän listat">
                         {userLists.map((list) => (
                             <option key={list.id} value={list.id}>
                                {list.name}
@@ -78,7 +79,8 @@ return (
                             }
                         }}
                     >
-
+                        <option value="" disabled>Ryhmien listat</option>
+                        
                         <optgroup label="Ryhmien listat">
                             {groupLists.map((list) => (
                                 <option key={list.id} value={list.id}>
