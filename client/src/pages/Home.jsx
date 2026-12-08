@@ -5,7 +5,6 @@ import { api } from '../services/api' //api-funktion käyttämiseen
 import './Home.css'
 import { useAuth } from '../context/AuthProvider' //Kirjautuneen tarkistukseen
 
-
 export default function Home() {
   //Tuodaan elokuvien tiedot, yksi kerrallaan
   const [searchTerm, setSearchTerm] = useState('')
@@ -41,6 +40,9 @@ export default function Home() {
 
   // Käyttäjän omat listat
   const [userLists, setUserLists] = useState([])
+
+  // Ryhmien listat
+  const [groupLists, setGroupLists] = useState([]);
   
   //Tarkistetaan kirjautuminen
   const { user } = useAuth();
@@ -159,6 +161,43 @@ export default function Home() {
     fetchUserLists();
     }, [user]);
 
+  // Haetaan käyttäjän ryhmien listat
+  useEffect(() => {
+    if (!user) {
+        setGroupLists([]);
+        return;
+    }
+
+    async function fetchGroupLists() {
+        try {
+            // Haetaan käyttäjän ryhmät
+            const data = await api('/groups');
+
+            // Haetaan vain niiden ryhmien listat, joissa käyttäjä on jäsen
+            const lists = await Promise.all(
+                data.groups
+                    .filter(group => group.is_member)
+                    .map(async (group) => {
+                        const result = await api(`/groups/${group.id}/lists`);
+
+                        return (result.lists ?? []).map(list => ({
+                            ...list,
+                            group_name: group.name
+                        }));
+                    })
+            );
+
+            setGroupLists(lists.flat());
+
+        } catch (error) {
+            console.error('Ryhmien listojen hakeminen epäonnistui:', error);
+            setGroupLists([]);
+        }
+    }
+
+    fetchGroupLists();
+}, [user]);
+
     // Tallennetaan elokuva valittuun listaan
     async function saveMovieToList(movie, listId) {
       try {
@@ -237,7 +276,8 @@ return (
             movie={movie}
             isLoggedIn={!!user}
             onSelectList={saveMovieToList}
-            groupLists={userLists}
+            userLists={userLists}
+            groupLists={groupLists}
             success={successMovieId === movie.id}
             />
         ))}
