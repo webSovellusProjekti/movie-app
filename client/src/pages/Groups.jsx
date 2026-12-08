@@ -45,6 +45,14 @@ export default function Groups() {
         setFilteredGroups(results)
     }
 
+    const publicGroups = filteredGroups.filter(
+        (group) => group.visibility === 'public'
+    )
+
+    const privateGroups = filteredGroups.filter(
+        (group) => group.visibility === 'private'
+    )
+
   return (
     <div>
         
@@ -70,18 +78,37 @@ export default function Groups() {
 
         </div>
             
-            {/* Käydään kaikki ryhmät läpi ja näytetään yksi kerrallaan */}
-                {filteredGroups.map((group) => (
-                    <div key={group.id} className = "searchGroups-container">
-                    <div
-                    onClick={() => navigate(`/ryhmat/${group.id}`)}>
-                    <h4>{group.name}</h4>
-                    {group.visibility === 'public' ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}
-                    <p>{group.description}</p>
+        <div className="groups-columns">
 
-                    </div>
+            {/* Julkiset ryhmät */}
+            <div className="group-column">
+                <h2>Julkiset</h2>
+
+                {publicGroups.map((group) => (
+                    <div key={group.id} className="searchGroups-container">
+                        <div onClick={() => navigate(`/ryhmat/${group.id}`)}>
+                            <h4>{group.name}</h4>
+                            <p>{group.description}</p>
+                        </div>
                     </div>
                 ))}
+            </div>
+
+            {/* Yksityiset ryhmät */}
+            <div className="group-column">
+                <h2>Yksityiset</h2>
+
+                {privateGroups.map((group) => (
+                    <div key={group.id} className="searchGroups-container">
+                        <div onClick={() => navigate(`/ryhmat/${group.id}`)}>
+                            <h4>{group.name}</h4>
+                            <p>{group.description}</p>
+                        </div>
+                    </div>
+                ))}
+            </div>
+
+        </div> 
 
         {/* Ohjautuu NewGroup komponenttiin */}
         <NewGroup onGroupCreated={fetchGroups}/>
