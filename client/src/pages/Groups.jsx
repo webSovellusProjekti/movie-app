@@ -47,13 +47,13 @@ export default function Groups() {
         setFilteredGroups(results)
     }
 
-    const publicGroups = filteredGroups.filter(
-        (group) => group.visibility === 'public'
-    )
+    const publicGroups = filteredGroups
+        .filter((group) => group.visibility === 'public')
+        .sort((a, b) => a.name.localeCompare(b.name, 'fi', { sensitivity: 'base'}))
 
-    const privateGroups = filteredGroups.filter(
-        (group) => group.visibility === 'private'
-    )
+    const privateGroups = filteredGroups
+        .filter((group) => group.visibility === 'private')
+        .sort((a, b) => a.name.localeCompare(b.name, 'fi', { sensitivity: 'base'}))
 
   return (
     <div>
