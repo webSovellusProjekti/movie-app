@@ -19,30 +19,30 @@ export default function MyList() {
     const { user } = useAuth();
 
     // Haetaan listat ja niiden elokuvat
-    useEffect(() => {
-        async function fetchLists() {
-            try {
-                const data = await api('/lists')
-                const userLists = data.lists ?? []
+    async function fetchLists() {
+        try {
+            const data = await api('/lists')
+            const userLists = data.lists ?? []
 
-                setLists(userLists)
+            setLists(userLists)
 
-                // Haetaan jokaisen listan elokuvat
-                const movieResults = await Promise.all(
-                    userLists.map(async (list) => {
-                        const movieData = await api(`/lists/${list.id}/movies`);
+            // Haetaan jokaisen listan elokuvat
+            const movieResults = await Promise.all(
+            userLists.map(async (list) => {
+                const movieData = await api(`/lists/${list.id}/movies`);
 
-                        return [list.id, movieData.movies ?? []]
-                    })
-                )
+                return [list.id, movieData.movies ?? []]
+                })
+            )
 
-                setListMovies(Object.fromEntries(movieResults))
+            setListMovies(Object.fromEntries(movieResults))
 
-            } catch (error) {
-                console.error('Listojen haku epäonnistui:', error)
-            }
+        } catch (error) {
+            console.error('Listojen haku epäonnistui:', error)
         }
+    }
 
+    useEffect(() => {
         fetchLists()
     }, [])
 
@@ -183,7 +183,7 @@ return (
             </div>
 
     </div>
-        <NewList/>
+        <NewList onListCreated={fetchLists}/>
     </div> 
   )
 }
