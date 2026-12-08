@@ -104,4 +104,10 @@ describe('ryhmien kulku kahdella käyttäjällä', () => {
 
     expect(res.status).toBe(404);
   });
+
+  it('olemattomaan ryhmään ei voi liittyä, vastaus on 404', async () => {
+    const res = await b.post('/api/groups/999999999/join');
+
+    expect(res.status).toBe(404);
+  });
 });

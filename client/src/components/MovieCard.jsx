@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import './MovieCard.css'
 
-export default function MovieCard({movie, isLoggedIn, groupLists = [], onSelectList, isLink = true }) {
+export default function MovieCard({movie, isLoggedIn, groupLists = [], onSelectList, isLink = true, success }) {
     //Katsotaan elokuvanm url osite ja jos ei löydy niin arvoksi null
     const posterUrl = movie.poster_path 
     ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` 
@@ -57,7 +57,7 @@ return (
                         }}
                     >
                         <option value="" disabled>
-                            Valitse ryhmälista
+                            Valitse lista
                         </option>
 
                         {groupLists.map((list) => (
@@ -66,6 +66,12 @@ return (
                             </option>
                         ))}
                     </select>
+                )}
+
+                {success && (
+                    <p className="success-message">
+                        Elokuva lisäys onnistui!
+                    </p>
                 )}
 
             </div>

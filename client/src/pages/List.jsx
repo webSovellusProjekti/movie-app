@@ -1,155 +1,192 @@
 import React from 'react'
 import { useState, useEffect } from 'react'
-import MovieCard from '../components/MovieCard'
-import MyList from '../components/MyList'
 import { api } from '../services/api' //api-funktion käyttämiseen
 import { useAuth } from '../context/AuthProvider' //Kirjautumissivun tarkistukseen
 import NewList from '../components/NewList'
+
+import MovieCard from '../components/MovieCard'
+import { useNavigate } from 'react-router-dom'
 import './List.css'
 
-export default function List() {
-
-    //Tuodaan elokuvien tiedot, yksi kerrallaan
-    const [searchTerm, setSearchTerm] = useState('')
+export default function MyList() {
+    //Tilamuuttuja listahakuun
+    const [lists, setLists] = useState([]);
     
-    //Tyhjä hakurivi
-    const [movies, setMovies] = useState([])
+    //Listojen elokuvat
+    const [listMovies, setListMovies] = useState({})
 
-    // Käyttäjän omat listat
-    const [userLists, setUserLists] = useState([])
-
-    //Tarkisteaan tilamuuttujan arvo ja vaihdetaan se päinvastaiseksi
-    const [showMovies, setShowMovies] = useState(false);
+    const navigate = useNavigate();
 
     //Tarkistetaan kirjautuminen
     const { user } = useAuth();
 
-    // Haetaan käyttäjän omat listat
+    // Haetaan listat ja niiden elokuvat
     useEffect(() => {
-        if (!user) {
-            setUserLists([]);
-            return;
-        }
-
-        async function fetchUserLists() {
+        async function fetchLists() {
             try {
-                const data = await api('/lists');
-                setUserLists(data.lists ?? []);
+                const data = await api('/lists')
+                const userLists = data.lists ?? []
+
+                setLists(userLists)
+
+                // Haetaan jokaisen listan elokuvat
+                const movieResults = await Promise.all(
+                    userLists.map(async (list) => {
+                        const movieData = await api(`/lists/${list.id}/movies`);
+
+                        return [list.id, movieData.movies ?? []]
+                    })
+                )
+
+                setListMovies(Object.fromEntries(movieResults))
+
             } catch (error) {
-                console.error('Listojen hakeminen epäonnistui:', error);
-                setUserLists([]);
+                console.error('Listojen haku epäonnistui:', error)
             }
         }
 
-        fetchUserLists();
-    }, [user]);
+        fetchLists()
+    }, [])
 
-    //Hakusana toiminto backendin kautta
-    async function searchMovies() {
-        //Katsotaan onko hakukenttä tyhjä/välilyöntejä
-        if (!searchTerm.trim()) {
-            //Jos hakusanaa ei ole niin tulee suositut elokuvat näkyviin
-            setMovies([])
-            //laitetaan sivunumerointi
-            return
-        }
-        try {      
-            const search = encodeURIComponent(searchTerm.trim())
 
-            // Haetaan elokuvat elokuvan nimellä ja näyttelijän nimellä
-            const [titleData, actorData] = await Promise.all([
-                api(`/movies/search?q=${search}`),
-                api(`/movies/search?actor=${search}`)
-            ])
-        
-            // Yhdistetään molempien hakujen tulokset
-            const combinedMovies = [
-                ...(titleData.movies ?? []),
-                ...(actorData.movies ?? [])
-            ]
+async function deleteList(id){
+    //Varmistusviesti listan poistamisesta
+    const confirmed = window.confirm(
+        'Haluatko varmasti poistaa tämän listan?'
+    );
 
-            // Poistetaan mahdolliset päällekkäiset elokuvat ID:n perusteella
-            const uniqueMovies = [
-                ...new Map(combinedMovies.map(movie => [movie.id, movie])).values()
-            ]
-
-            setMovies(uniqueMovies)
-
-        } catch (error) { //Virhetilanteessa tulee tyhjä
-            console.error('Elokuvien haku epäonnistui:', error)
-        }
-    } 
-
-    // Tallennetaan elokuva valittuun listaan
-    async function saveMovieToList(movie, listId) {
-        try {
-            await api(`/lists/${listId}/movies`, {
-                method: 'POST',
-                body: JSON.stringify({
-                    movieId: movie.id,
-                    title: movie.title,
-                    posterPath: movie.poster_path,
-                    releaseDate: movie.release_date
-                })
-            });
-
-            console.log('Elokuva lisätty listalle!');
-        } catch (error) {
-            console.error('Elokuvan lisääminen listalle epäonnistui:', error);
-        }
+    if (!confirmed) {
+        return;
     }
 
-    //Vaihdetaan elokuvien lisätietojen näyttäminen on/off
-    async function toggleMovies(){
-        if(showMovies===false){
-        setShowMovies(true)
-        }
-        else {
-        setShowMovies(false)
-        }
+    try {
+        await api(`/lists/${id}`, {
+            method:'DELETE'
+        });
+           
+    // Päivitetään näkymä ilman sivun uudelleenlatausta
+    setLists(lists.filter(list => list.id !== id));
+
+    } catch (error) {
+        console.error('Listan poistaminen onnistui', error);
+        alert(error.message)
     }
+}
 
-  return (
-    <div>
-        <MyList/>
-        <div className = "MovieSearch-container">
-        {/* enter painikkeen toimivuus */}
-        <h3>Hae elokuvia</h3>
-        <form onSubmit={(e) => {
-            e.preventDefault();
-            searchMovies();
-        }}>
-            <input
-            type="text"
-            name="search"
-            placeholder="Hae elokuvia"
+// Listan jakolinkin kopiointi
+const shareList = async (listId) => {
+    // Muodostetaan linkki, johon lisätään listan ID
+    const link= `${window.location.origin}/jaettu/${listId}`;
 
-            // Tallennetaan hakusana searchTerm tilaan
-            onChange={(e) => setSearchTerm(e.target.value)}/> 
+    // Kopioidaan muodostettu linkki leikepöydälle
+    try {
+        await navigator.clipboard.writeText(link);
+        alert('Jakolinkki kopioitu!');
+    } catch (error) {
+        alert('Jakolinkin kopiointi epäonnistui.');
+    }
+};
 
-            <button type="submit">Hae</button>
-        </form>
 
-    </div>    
-        <div className="list-container">
-              
-            {/* Haetaan elokuvien tiedot */}  
-            {movies.map((movie) => (  
-                <MovieCard 
-                key={movie.id} 
-                movie={movie}
-                isLoggedIn={!!user}
-                onSelectList={saveMovieToList}
-                groupLists={userLists}
-                isLink={false}
-                />
-            ))}
-      
-        </div>
-    
-    <NewList/>
+return (
+    <div className="lists-container">  
 
+        <div className= "list-columns">
+
+            {/* Julkiset lista */}
+            <div className="list-section">
+                <h3>Julkiset listat</h3>
+
+            {lists.filter(list => list.visibility === 'public').length === 0 ? (
+                <p>Ei julkisia listoja.</p>
+            ) : (
+                lists
+                    .filter(list => list.visibility === 'public')
+                    .map(list => (
+                    <div key={list.id} className="oneList-container">
+
+                    <h3>{list.name}</h3>
+                    
+                    <button onClick={() => shareList(list.id)}>
+                        Jaa lista
+                    </button>
+                    
+                    <p>Julkinen lista</p>
+
+                    <h6>Listan elokuvat</h6>
+
+                    {/* Näytetään elokuvat */}
+                    <div>
+                        {(listMovies[list.id] ?? []).length === 0 ? (
+                            <p>Listalla ei ole vielä elokuvia.</p>
+                        ) : (
+                            listMovies[list.id].map(movie => (
+                                <p
+                                    key={movie.id}
+                                    onClick={() => navigate(`/movies/${movie.id}`)}>
+                                    {movie.title}
+                                </p>
+                            ))
+                        )}
+                    </div>
+
+                    <button onClick={() => deleteList(list.id)}>
+                        Poista lista
+                    </button>
+
+                </div>
+            ))
+        )}
     </div>
     
+
+    {/* Yksityiset listat */}
+    <div className="list-section">
+        <h3>Yksityiset listat</h3>
+
+        {lists.filter(list => list.visibility === 'private').length === 0 ? (
+            <p>Ei yksityisiä listoja.</p>
+        ) : (
+            lists
+                .filter(list => list.visibility === 'private')
+                .map(list => (
+                    <div key={list.id} className="oneList-container">
+
+                        <h3>{list.name}</h3>
+
+                        <button onClick={() => shareList(list.id)}>
+                            Jaa lista
+                        </button>
+
+                        <p>Yksityinen lista</p>
+
+                        <h6>Listan elokuvat</h6>
+
+                        {(listMovies[list.id] ?? []).length === 0 ? (
+                            <p>Listalla ei ole vielä elokuvia.</p>
+                        ) : (
+                            listMovies[list.id].map(movie => (
+                                <p
+                                    key={movie.id}
+                                    onClick={() => navigate(`/movies/${movie.id}`)}
+                                >
+                                    {movie.title}
+                                    
+                                </p>
+                            ))
+                        )}
+
+                        <button onClick={() => deleteList(list.id)}>
+                            Poista lista
+                        </button>
+
+                    </div>
+                ))
+            )}
+            </div>
+
+    </div>
+        <NewList/>
+    </div> 
   )
 }

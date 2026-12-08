@@ -1,9 +1,8 @@
 import express from 'express'
-import { list, create, addition, movies, remove } from '../controllers/listController.js'
-import { requireAuth } from '../middleware/authMiddleware.js'
+import { requireAuth } from '../middleware/authMiddleware.js';
+import { list, create, addition, movies, remove,sharedList}from '../controllers/listController.js';
 
-const router = express.Router()
-
+const router = express.Router();
 // Listan luonti, vaatii kirjautumisen
 router.post('/', requireAuth, create);
 
@@ -18,5 +17,8 @@ router.get('/:id/movies', requireAuth, movies)
 
 //Listan poistaminen
 router.delete('/:id', requireAuth, remove)
+
+// Haetaan julkinen lista jakolinkillä
+router.get('/jaettu/:id', sharedList);
 
 export default router

@@ -7,14 +7,15 @@ import {
   deleteAccount
 } from '../controllers/authController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
+import { authLimiter } from '../middleware/rateLimiter.js';
 
 const router = express.Router();
 
 // Rekisteröinti
-router.post('/register', register);
+router.post('/register', authLimiter, register);
 
 // Kirjautuminen
-router.post('/login', login);
+router.post('/login', authLimiter, login);
 
 // Kirjautuneen käyttäjän tiedot (esim profiilia varten)
 router.get('/me', requireAuth, getCurrentUser);
