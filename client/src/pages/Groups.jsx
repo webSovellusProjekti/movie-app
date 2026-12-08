@@ -84,7 +84,7 @@ export default function Groups() {
                 ))}
 
         {/* Ohjautuu NewGroup komponenttiin */}
-        <NewGroup/>
+        <NewGroup onGroupCreated={fetchGroups}/>
 
     </div>
   )

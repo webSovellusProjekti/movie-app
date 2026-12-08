@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { api } from '../services/api' //api-funktion käyttämiseen
 import './NewGroup.css'
 
-export default function NewGroup() {
+export default function NewGroup({ onGroupCreated }) {
 
     //nimeen
     const [name, setName] = useState('')
@@ -38,6 +38,9 @@ export default function NewGroup() {
             setError('')
             setName('')
             setDescription('')
+
+            // Päivitetään ryhmälista
+            await onGroupCreated()
 
         //Tyhjennetään lomake
         } catch (error){
