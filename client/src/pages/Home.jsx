@@ -227,56 +227,60 @@ return (
 
           <button type="submit">Hae</button>
       </form>
-
-        <div className="movies-container">
         
           {/* Haetaan elokuvien tiedot movieCardista ja näytetään valikko listoille */}  
-          {currentMovies.map((movie) => (  
-            <MovieCard 
-            key={movie.id} 
-            movie={movie}
-            isLoggedIn={!!user}
-            onSelectList={saveMovieToList}
-            groupLists={userLists}
-            success={successMovieId === movie.id}
-            />
-        ))}
-      
-        </div>
+          {movies.length === 0 ? (
+            <p className="no-results">Ei haku tuloksia</p>
+          ) : (
+            <div className="movies-container">
+              {currentMovies.map((movie) => (  
+                <MovieCard 
+                key={movie.id} 
+                movie={movie}
+                isLoggedIn={!!user}
+                onSelectList={saveMovieToList}
+                groupLists={userLists}
+                success={successMovieId === movie.id}
+                />
+              ))}
+            </div>
+          )}
 
-        <div className="pages">
+        {movies.length > 0 && (
+          <div className="pages">
 
-          <button
-            onClick={() => {
-              setCurrentPage(currentPage - 1)
-              window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-              })
-            }}
-            disabled={currentPage === 1}
-          >
-            Edellinen
-          </button>
+            <button
+              onClick={() => {
+                setCurrentPage(currentPage - 1)
+                window.scrollTo({
+                  top: 0,
+                  behavior: 'smooth'
+                })
+              }}
+              disabled={currentPage === 1}
+            >
+              Edellinen
+            </button>
 
-          <span>
-            Sivu {currentPage} / {totalPages}
-          </span>
+            <span>
+              Sivu {currentPage} / {totalPages}
+            </span>
 
-          <button
-            onClick={() => {
-              setCurrentPage(currentPage + 1)
-              window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-              })
-            }}
-            disabled={currentPage === totalPages}
-          >
-            Seuraava
-          </button>
+            <button
+              onClick={() => {
+                setCurrentPage(currentPage + 1)
+                window.scrollTo({
+                  top: 0,
+                  behavior: 'smooth'
+                })
+              }}
+              disabled={currentPage === totalPages}
+            >
+              Seuraava
+            </button>
 
-        </div>
+          </div>
+        )}
 
   </div>
 
