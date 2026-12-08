@@ -1,9 +1,10 @@
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthProvider';
 
 export default function ProtectedRoute({ children }) {
 
     const { user, loading } = useAuth();
+    const location = useLocation();
 
     // Odotetaan kirjautumistilan tarkistamista
     if (loading) {
@@ -12,7 +13,13 @@ export default function ProtectedRoute({ children }) {
 
     // Ohjataan kirjautumaton käyttäjä etusivulle
     if (!user) {
-        return <Navigate to="/" replace />;
+        return (
+            <Navigate
+                to="/kirjautuminen"
+                state={{ from: location }}
+                replace
+            />
+        );
     }
 
     return children;

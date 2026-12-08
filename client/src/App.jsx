@@ -14,6 +14,7 @@ import Groups from './pages/Groups'
 import GroupInfo from './pages/GroupInfo'
 import List from './pages/List'
 import ProtectedRoute from './routes/ProtectedRoutes'
+import GroupInvite from './pages/GroupInvite'
 import SharedList from './pages/SharedList'
 
 function App() {
@@ -46,6 +47,12 @@ function App() {
                 <List/>
               </ProtectedRoute>
               }/>
+            <Route path="/ryhmat/kutsu/:token" element={
+              <ProtectedRoute>
+                <GroupInvite/>
+              </ProtectedRoute>
+            }/>
+            <Route path="/*" exact element={<NotFound />} />
           </Routes>
         </div>
         <Footer />

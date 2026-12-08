@@ -2,11 +2,14 @@ import React from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useState, useEffect } from 'react';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthProvider';
 import './GroupInfo.css'
 
 export default function GroupInfo() {
     
     const { id } = useParams();
+    
+    const { user } = useAuth();
 
     const [groups, setGroups] = useState(null);
 
@@ -20,6 +23,14 @@ export default function GroupInfo() {
     const [listMessage, setListMessage] = useState("");
 
     const navigate = useNavigate();
+
+    // Yksityisen ryhmän kutsulinkki
+    const [inviteLink, setInviteLink] = useState("");
+    const [inviteMessage, setInviteMessage] = useState("");
+
+    // Yksityisen ryhmän liittymispyyntö
+    const [joinRequests, setJoinRequests] = useState([]);
+    const [requestMessage, setRequestMessage] = useState("");
 
     useEffect(() => {
  
@@ -37,6 +48,19 @@ export default function GroupInfo() {
              } else {
                 setGroupLists([]);
              }
+
+             // Haetaan liittymispyynnöt vain yksityisen ryhmän ylläpitäjälle
+            if (
+                data.group.visibility === 'private' &&
+                data.group.members?.some(
+                    member => member.id === user?.id && member.role === 'admin'
+                )
+            ) {
+                const requestData = await api(`/groups/${id}/requests`);
+                setJoinRequests(requestData.requests ?? []);
+            } else {
+                setJoinRequests([]);
+            }
         
             } catch (error) {
                 console.error('Ryhmän tietojen haku epäonnistui:', error);
@@ -79,6 +103,60 @@ const CreateGroupList = async (event) => {
     } catch (error) {
         console.error('Ryhmän listan luominen epäonnistui:', error);
         setListMessage(error.message);
+    }
+};
+
+const CreateInviteLink = async () => {
+    try {
+        const data = await api(`/groups/${id}/invite`, {
+            method: 'POST'
+        });
+
+        const link = `${window.location.origin}/ryhmat/kutsu/${data.token}`;
+
+        setInviteLink(link);
+        setInviteMessage("Kutsulinkki luotiin onnistuneesti!")
+    } catch (error) {
+        console.error("Kursulinkin luominen epäonnistui: ", error);
+        setInviteMessage(error.message);
+    }
+};
+
+const CopyInviteLink = async () => {
+    try {
+        await navigator.clipboard.writeText(inviteLink);
+        setInviteMessage("Kutsulinkki kopioitu!");
+    } catch (error) {
+        console.error("Kutsulinkin kopiointi epäonnistui:", error);
+        setInviteMessage("Kopiointi epäonnistui.");
+    }
+};
+
+// Liittymispyynnön hyväksyminen tai hylkääminen
+const DecideJoinRequest = async (userId, approve) => {
+    try {
+        const action = approve ? 'approve' : 'reject';
+
+        const data = await api(
+            `/groups/${id}/requests/${userId}/${action}`,
+            {
+                method: 'POST'
+            }
+        );
+
+        setRequestMessage(data.message);
+
+        // Haetaan päivitetyt ryhmän tiedot
+        const groupData = await api(`/groups/${id}`);
+        setGroups(groupData.group);
+
+        // Haetaan päivitetyt liittymispyynnöt
+        const requestData = await api(`/groups/${id}/requests`);
+        setJoinRequests(requestData.requests ?? []);
+
+    } catch (error) {
+        console.error('Liittymispyynnön käsittely epäonnistui:', error);
+        setRequestMessage(error.message);
     }
 };
 
@@ -144,11 +222,71 @@ return (
             </button>
         )}
 
+        {groups.visibility === 'private' && 
+            groups.members?.some(
+                member => member.id === user?.id && member.role === 'admin'
+            ) && (
+                <>
+                    <button onClick={CreateInviteLink}>
+                        Luo kutsulinkki
+                    </button>
+
+                    {inviteMessage && <p>{inviteMessage}</p>}
+
+                    {inviteLink && (
+                        <div>
+                            <input
+                                type="text"
+                                value={inviteLink}
+                                readOnly
+                            />
+
+                            <button onClick={CopyInviteLink}>
+                                Kopioi kutsulinkki
+                            </button>
+                        </div>
+                    )}
+                </>
+        )}
+
         <button onClick={() => navigate('/ryhmat')}>
             Takaisin 
         </button>
 
         </div>
+
+        {groups.visibility === 'private' &&
+            groups.members?.some(
+                member => member.id === user?.id && member.role === 'admin'
+            ) && (
+                <div className="requests-container">
+                    <h3>Liittymispyynnöt</h3>
+
+                    {requestMessage && <p>{requestMessage}</p>}
+
+                    {joinRequests.length > 0 ? (
+                        joinRequests.map(request => (
+                            <div key={request.id} className="join-request">
+                                <p>{request.username}</p>
+
+                                <p>
+                                    {new Date(request.created_at).toLocaleString('fi-FI')}
+                                </p>
+
+                                <button onClick={() => DecideJoinRequest(request.id, true)}>
+                                    Hyväksy
+                                </button>
+
+                                <button onClick={() => DecideJoinRequest(request.id, false)}>
+                                    Hylkää
+                                </button>
+                            </div>
+                        ))
+                    ) : (
+                        <p>Ei odottavia liittymispyyntöjä.</p>
+                    )}
+                </div>
+            )}
 
         <div className= "list-container">
             <h3>Ryhmän listat</h3>
