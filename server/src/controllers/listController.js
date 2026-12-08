@@ -1,7 +1,7 @@
 // Vastaanottaa listoihin liittyvät HTTP-pyynnöt
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
 
-import { createList, getUserLists, movieAddition, getListMovies, deleteList, getGroupLists } from '../services/listService.js';
+import { createList, getUserLists, movieAddition, getListMovies, deleteList, getPublicList, getGroupLists } from '../services/listService.js';
 import { getGroupForUser } from '../services/groupService.js';
 
 const VISIBILITIES = ['public', 'private'];
@@ -237,4 +237,31 @@ export async function remove(req, res) {
   }
 
   return res.status(200).json({ message: 'Lista poistettu.' });
+}
+
+// Jaetun listan hakeminen
+export async function sharedList(req, res) {
+  const { id } = req.params;
+
+  // Tarkistetaan listan tunniste
+  if (!/^\d+$/.test(id)) {
+    return res.status(404).json({
+      error: 'Listaa ei löytynyt.'
+    });
+  }
+
+  // Haetaan vain julkinen lista
+  const result = await getPublicList(id);
+
+  // Listaa ei löydy tai se ei ole julkinen
+  if (!result) {
+    return res.status(404).json({
+      error: 'Julkista listaa ei löytynyt.'
+    });
+  }
+
+  return res.status(200).json({
+    list: result.list,
+    movies: result.movies
+  });
 }
