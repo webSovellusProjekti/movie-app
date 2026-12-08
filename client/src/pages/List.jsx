@@ -18,9 +18,6 @@ export default function MyList() {
     //Tarkistetaan kirjautuminen
     const { user } = useAuth();
 
-    // Ryhmän listat
-    const [groupLists, setGroupLists] = useState([]);
-
     // Haetaan listat ja niiden elokuvat
     useEffect(() => {
         async function fetchLists() {
