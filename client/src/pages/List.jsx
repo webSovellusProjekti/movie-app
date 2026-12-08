@@ -3,8 +3,6 @@ import { useState, useEffect } from 'react'
 import { api } from '../services/api' //api-funktion käyttämiseen
 import { useAuth } from '../context/AuthProvider' //Kirjautumissivun tarkistukseen
 import NewList from '../components/NewList'
-
-import MovieCard from '../components/MovieCard'
 import { useNavigate } from 'react-router-dom'
 import './List.css'
 
@@ -19,6 +17,9 @@ export default function MyList() {
 
     //Tarkistetaan kirjautuminen
     const { user } = useAuth();
+
+    // Ryhmän listat
+    const [groupLists, setGroupLists] = useState([]);
 
     // Haetaan listat ja niiden elokuvat
     useEffect(() => {
@@ -88,12 +89,68 @@ const shareList = async (listId) => {
 };
 
 
+// RyhmäListan jakolinkin kopiointi
+const groupList = async (groupId) => {
+    // Muodostetaan linkki, johon lisätään ryhmän ID
+    const link= `${window.location.origin}/jaettu/${groupId}`;
+
+    // Kopioidaan muodostettu linkki leikepöydälle
+    try {
+        await navigator.clipboard.writeText(link);
+        alert('Jakolinkki kopioitu!');
+    } catch (error) {
+        alert('Jakolinkin kopiointi epäonnistui.');
+    }
+};
+    if (!groups) {
+        return <p>Ladataan ryhmän tietoja...</p>;
+    }
+
+useEffect(() => {
+    async function GroupsInfo(){
+        try {
+        //Kutsutaan api-funktiota ja pyydetään tietoja backendiltä
+        const data = await api(`/groups/${id}`);
+        //Sijoitetaan tieto group tilaan.
+        setGroups(data.group);
+
+        // Haetaan ryhmän listat liittymisen jälkeen
+        if (data.group.is_member) {
+            const listData = await api(`/groups/${id}/lists`);
+            setGroupLists(listData.lists ?? []);
+        } else {
+            setGroupLists([]);
+        }
+
+        // Haetaan liittymispyynnöt vain yksityisen ryhmän ylläpitäjälle
+        if (
+            data.group.visibility === 'private' &&
+            data.group.members?.some(
+                member => member.id === user?.id && member.role === 'admin'
+            )
+        ) {
+            const requestData = await api(`/groups/${id}/requests`);
+            setJoinRequests(requestData.requests ?? []);
+        } else {
+            setJoinRequests([]);
+        }
+        
+        } catch (error) {
+            console.error('Ryhmän tietojen haku epäonnistui:', error);
+        }
+    }
+    //Käynnistetään haku, kun sivu latautuu
+    GroupsInfo();
+ 
+ }, [id]);
+
+
 return (
     <div className="lists-container">  
 
         <div className= "list-columns">
 
-            {/* Julkiset lista */}
+            {/* Julkiset listat */}
             <div className="list-section">
                 <h3>Julkiset listat</h3>
 
