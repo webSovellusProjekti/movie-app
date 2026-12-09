@@ -3,12 +3,12 @@ import { getMovieDetails } from './tmdbService.js';
 
 
 // Luodaan käyttäjälle tai ryhmälle uusi lista
-export async function createList({ name, type = 'custom', visibility = 'private', userId = null, groupId = null }) {
+export async function createList({ name, description = null, type = 'custom', visibility = 'private', userId = null, groupId = null }) {
     const result = await pool.query(
-        `INSERT INTO lists (name, type, visibility, user_id, group_id)
-         VALUES ($1, $2, $3, $4, $5)
+        `INSERT INTO lists (name, description, type, visibility, user_id, group_id)
+         VALUES ($1, $2, $3, $4, $5, $6)
          RETURNING *`,
-        [name, type, visibility, userId, groupId]
+        [name, description, type, visibility, userId, groupId]
     );
 
     return result.rows[0];
@@ -189,12 +189,38 @@ export async function deleteList({ listId, userId }) {
     return { deleted: true };
 }
 
+// Päivitetään listan kuvaus. Muokata saa listan omistaja tai ryhmän listan kohdalla ryhmän jäsen.
+export async function updateList({ listId, userId, description }) {
+  const result = await pool.query(
+    `UPDATE lists
+      SET description = $3
+      WHERE id = $1
+      AND (
+        user_id = $2
+        OR EXISTS (
+          SELECT 1
+          FROM group_members
+          WHERE group_members.group_id = lists.group_id
+          AND group_members.user_id = $2
+        )
+      )
+      RETURNING *`,
+    [listId, userId, description]
+  );
+
+  if (result.rows.length === 0) {
+    return { notFound: true };
+  }
+
+  return { list: result.rows[0] };
+}
+
 // Haetaan julkinen lista ja sen elokuvat
 export async function getPublicList(listId) {
 
   // Haetaan listan tiedot vain, jos lista on julkinen
   const listResult = await pool.query(
-    `SELECT id, name, type, visibility, user_id
+    `SELECT id, name, description, type, visibility, user_id
      FROM lists
      WHERE id = $1 AND visibility = 'public'`,
     [listId]
