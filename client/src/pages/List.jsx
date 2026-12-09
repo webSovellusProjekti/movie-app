@@ -14,7 +14,11 @@ export default function MyList() {
     const [searchTerm, setSearchTerm] = useState('');
     
     //Listojen elokuvat
-    const [listMovies, setListMovies] = useState({})
+    const [listMovies, setListMovies] = useState({});
+
+    //Näytettävät listat
+    const [filteredLists, setFilteredLists] = useState([])
+
 
     const navigate = useNavigate();
 
@@ -60,6 +64,16 @@ export default function MyList() {
         setLists(results)
     }
 
+    //Aakkosjärjestykseen
+    const publicLists = filteredLists
+        .filter((list) => list.visibility === 'public')
+        .sort((a, b) => a.name.localeCompare(b.name, 'fi', { sensitivity: 'base'}))
+
+    const privateLists = filteredLists
+        .filter((list) => list.visibility === 'private')    
+        .sort((a, b) => a.name.localeCompare(b.name, 'fi', { sensitivity: 'base'}))
+
+
     async function deleteList(id){
         //Varmistusviesti listan poistamisesta
         const confirmed = window.confirm(
@@ -84,6 +98,18 @@ export default function MyList() {
         }
     }
 
+    //Elokuvan poistaminen listalta
+    async function removeMovieFromList(listId, movieId) {
+        try {
+            await api(`/lists/${listId}/movies/${movieId}`, {
+                method: 'DELETE'
+            });
+        } catch (error) {
+            console.error('Elokuvan poistaminen listalta epäonnistui:', error);
+            alert(error.message);
+        }
+    }
+    
     // Listan jakolinkin kopiointi
     const shareList = async (listId) => {
         // Muodostetaan linkki, johon lisätään listan ID
@@ -99,9 +125,9 @@ export default function MyList() {
     };
 
 return (
-    <div className="lists-container"> 
-
-        <div>
+    <div>
+        <div className="lists-container"> 
+        <h1>Listat</h1>
     
             {/* enter painikkeen toimivuus */}
             <form onSubmit={(e) => {
@@ -119,7 +145,6 @@ return (
 
                     <button type="submit">Hae</button>
             </form>
-
         </div>
 
         <div className= "list-columns">
@@ -151,6 +176,13 @@ return (
                                     key={movie.id}
                                     onClick={() => navigate(`/movies/${movie.id}`)}>
                                     {movie.title}
+
+                                    <button onClick={(e) => {
+                                        e.stopPropagation();
+                                        removeMovieFromList(list.id, movie.id);
+                                    }}>
+                                        Poista
+                                    </button>
                                 </p>
                             ))
                         )}
@@ -194,9 +226,15 @@ return (
                             listMovies[list.id].map(movie => (
                                 <p
                                     key={movie.id}
-                                    onClick={() => navigate(`/movies/${movie.id}`)}
-                                >
+                                    onClick={() => navigate(`/movies/${movie.id}`)}>
                                     {movie.title}
+                                    
+                                    <button onClick={(e) => {
+                                        e.stopPropagation();
+                                        removeMovieFromList(list.id, movie.id);
+                                    }}>
+                                        Poista
+                                    </button>
                                     
                                 </p>
                             ))
