@@ -103,11 +103,6 @@ return (
                     <div key={list.id} className="oneList-container">
 
                     <h3>{list.name}</h3>
-                    
-                    <button onClick={() => shareList(list.id)}>
-                        Jaa lista
-                    </button>
-                    
                     <p>Julkinen lista</p>
 
                     <h6>Listan elokuvat</h6>
@@ -127,10 +122,15 @@ return (
                         )}
                     </div>
 
-                    <button onClick={() => deleteList(list.id)}>
-                        Poista lista
-                    </button>
-
+                    <div className='buttons'>
+                        <button onClick={() => shareList(list.id)}>
+                            Jaa lista
+                        </button>
+                        
+                        <button onClick={() => deleteList(list.id)}>
+                            Poista lista
+                        </button>
+                    </div>
                 </div>
             ))
         )}
@@ -150,11 +150,6 @@ return (
                     <div key={list.id} className="oneList-container">
 
                         <h3>{list.name}</h3>
-
-                        <button onClick={() => shareList(list.id)}>
-                            Jaa lista
-                        </button>
-
                         <p>Yksityinen lista</p>
 
                         <h6>Listan elokuvat</h6>
@@ -173,9 +168,15 @@ return (
                             ))
                         )}
 
-                        <button onClick={() => deleteList(list.id)}>
-                            Poista lista
-                        </button>
+                        <div className="buttons">
+                            <button onClick={() => shareList(list.id)}>
+                                Jaa lista
+                            </button>
+                            
+                            <button onClick={() => deleteList(list.id)}>
+                                Poista lista
+                            </button>
+                        </div>
 
                     </div>
                 ))

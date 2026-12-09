@@ -56,15 +56,16 @@ export default function NewGroup({ onGroupCreated }) {
 
         <form onSubmit={handleGroup}>
 
-        <p>Ryhmän nimi</p>
-        <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Nimi..."
-            rows={1}
-            maxLength={100}    
-        />
+            <p>Ryhmän nimi</p>
+            <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Nimi..."
+                rows={1}
+                maxLength={100}    
+            />
+            
         <p>Kuvaus (vapaaehtoinen)</p>
         <textarea
             type="text"

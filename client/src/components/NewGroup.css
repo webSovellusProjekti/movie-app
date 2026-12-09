@@ -1,20 +1,56 @@
 .Greate-container {
     display: block;
+    width: 100%;
+    box-sizing: border-box;
+    background-color: var(--color-surface);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    margin-bottom: var(--spacing-medium);
+    padding: 1.5rem;
+}
+
+.Greate-container h3 {
+    margin: 0;
+}
+
+.Greate-container form {
+    display: flex;
+    flex-direction: column;
     gap: var(--spacing-medium);
-    margin-top: 3rem;
-    margin-right: 3rem;
-    margin-left: 3rem;
+}
+
+.Greate-container form p {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+}
+
+.Greate-container input,
+.Greate-container textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.Greate-container textarea {
+    resize: vertical;
+    min-height: 8rem;
 }
 
 .visbility-container {
-    margin-bottom: var(--spacing-medium);
-    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-small);
+}
+
+.visbility-container p {
+    width: 100%;
 }
 
 /* Ryhmän näkyvyyden valintapainikkeet */
 .visibility-button {
+    flex: 1;
+    max-width: 12rem;
     padding: var(--button-padding);
-    margin-right: var(--spacing-small);
     border: var(--button-border);
     border-radius: var(--button-radius);
     background-color: var(--button-background);
@@ -38,4 +74,43 @@
 /* Valitun painikkeen hover */
 .visibility-button.selected:hover {
     background-color: var(--color-gray-dark);
+}
+
+.Greate-container form > button[type="submit"] {
+    align-self: flex-end;
+
+    padding: var(--button-padding);
+
+    background-color: var(--color-black);
+    color: var(--color-white);
+
+    border: var(--border-style);
+    border-radius: var(--button-radius);
+
+    font-size: var(--font-size-medium);
+    font-weight: var(--font-weight-bold);
+
+    transition: var(--transition-normal);
+}
+
+.Greate-container form > button[type="submit"]:hover {
+    background-color: var(--color-gray-dark);
+}
+
+
+/* =================================
+   RESPONSIVE
+================================= */
+
+@media (max-width: 600px) {
+
+    .Greate-container {
+        margin: 1rem;
+        padding: 1rem;
+    }
+
+    .visibility-button {
+        max-width: none;
+    }
+
 }
