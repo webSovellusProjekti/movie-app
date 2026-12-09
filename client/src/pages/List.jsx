@@ -19,7 +19,8 @@ export default function MyList() {
     //Näytettävät listat
     const [filteredLists, setFilteredLists] = useState([])
 
-
+    const [activeTab, setActiveTab] = useState('public')
+    
     const navigate = useNavigate();
 
     //Tarkistetaan kirjautuminen
@@ -32,6 +33,7 @@ export default function MyList() {
             const userLists = data.lists ?? []
 
             setLists(userLists)
+            setFilteredLists(userLists)
 
             // Haetaan jokaisen listan elokuvat
             const movieResults = await Promise.all(
@@ -151,19 +153,23 @@ return (
         <div className= "list-columns">
 
             {/* Julkiset listat */}
-            <div className="list-section">
+            <div className={`list-columns public-column ${activeTab === 'public' ? 'tab-active' : ''}`}>
                 <h3>Julkiset listat</h3>
 
-            {lists.filter(list => list.visibility === 'public').length === 0 ? (
-                <p>Ei julkisia listoja.</p>
+            {publicLists.length === 0 ? (
+                <p className="no-results">Ei julkisia listoja.</p>
             ) : (
-                lists
-                    .filter(list => list.visibility === 'public')
-                    .map(list => (
-                    <div key={list.id} className="oneList-container">
+                publicLists.map((list)=> (
+                    <div 
+                    onClick={() => navigate(`/jaettu/${list.id}`)}
+                    key={list.id} className="oneList-container">
 
                     <h3>{list.name}</h3>
+                    
                     <p>Julkinen lista</p>
+
+                    <h6>Kuvaus</h6>
+                    <p>{list.description}</p>
 
                     <h6>Listan elokuvat</h6>
 
@@ -205,21 +211,25 @@ return (
     
 
     {/* Yksityiset listat */}
-    <div className="list-section">
+    <div className={`list-columns private-column ${activeTab === 'private' ? 'tab-active' : ''}`}>
         <h3>Yksityiset listat</h3>
 
-        {lists.filter(list => list.visibility === 'private').length === 0 ? (
-            <p>Ei yksityisiä listoja.</p>
+        
+
+        {privateLists.length === 0 ? (
+            <p className="no-results">Ei listoja</p>
         ) : (
-            lists
-                .filter(list => list.visibility === 'private')
-                .map(list => (
-                    <div key={list.id} className="oneList-container">
+            privateLists.map((list) => (
+                <div 
+                    key={list.id}className="oneList-container">
+                   
+                    <h3>{list.name}</h3>
+                    <p>Yksityinen lista</p>
 
-                        <h3>{list.name}</h3>
-                        <p>Yksityinen lista</p>
+                    <h6>Kuvaus</h6>
+                    <p>{list.description}</p>
 
-                        <h6>Listan elokuvat</h6>
+                    <h6>Listan elokuvat</h6>
 
                         {(listMovies[list.id] ?? []).length === 0 ? (
                             <p>Listalla ei ole vielä elokuvia.</p>

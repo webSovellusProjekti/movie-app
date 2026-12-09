@@ -24,6 +24,7 @@ import { useNavigate } from 'react-router-dom'
     try {
       const data = await api(`/lists/jaettu/${id}`);
 
+      console.log('Jaetun listan tiedot:', data);
       setList(data.list);
       setMovies(data.movies);
 
@@ -51,6 +52,9 @@ import { useNavigate } from 'react-router-dom'
       <div className="oneList-container"> 
 
       <h2>{list.name}</h2>
+      
+      <h6>Kuvaus</h6>
+      <p>{list.description}</p>
 
       <h6>Listan elokuvat</h6>
 
