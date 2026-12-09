@@ -1,7 +1,7 @@
 // Vastaanottaa listoihin liittyvät HTTP-pyynnöt
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
 
-import { createList, getUserLists, movieAddition, getListMovies, deleteList, getPublicList, getGroupLists } from '../services/listService.js';
+import { createList, getUserLists, movieAddition, getListMovies, deleteList, getList, getGroupLists } from '../services/listService.js';
 import { getGroupForUser } from '../services/groupService.js';
 
 const VISIBILITIES = ['public', 'private'];
@@ -262,8 +262,8 @@ export async function sharedList(req, res) {
     });
   }
 
-  // Haetaan vain julkinen lista
-  const result = await getPublicList(id);
+  // Haetaan listat
+  const result = await getList(id);
 
   // Listaa ei löydy tai se ei ole julkinen
   if (!result) {
