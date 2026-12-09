@@ -51,10 +51,12 @@ Table reviews {
   rating smallint [not null, note: '1-5']
   body text
   visibility varchar(10) [not null, default: 'public', note: 'public, group']
+    group_id integer [ref: > groups.id, delete: cascade, note: 'tyhjä = julkinen arvostelu, muuten ryhmän arvostelu']
   created_at timestamptz [not null, default: `now()`]
 
   indexes {
-    (user_id, movie_id) [unique]
+    (user_id, movie_id) [unique, name: 'reviews_public_user_movie_key', note: 'vain kun group_id on tyhjä (osittainen indeksi)']
+    (user_id, movie_id, group_id) [unique, name: 'reviews_group_user_movie_key', note: 'vain kun group_id on annettu (osittainen indeksi)']
   }
 }
 

@@ -82,3 +82,6 @@ Tila-sarake: läpäisty = ajettu ja toimi, ei testattu = ei vielä ajettu.
 | T25 | Liittymispyynnön voi lähettää kutsulinkillä, toinen pyyntö palauttaa 409 ja pyynnön jättänyt ei näe yksityistä ryhmää | automaattinen (Supertest) | paikallinen, CI | läpäisty |
 | T26 | Odottavat pyynnöt näkee vain ylläpitäjä (muille 404) eikä lista sisällä sähköposteja, ja ei-ylläpitäjä ei voi hyväksyä pyyntöä | automaattinen (Supertest) | paikallinen, CI | läpäisty |
 | T27 | Hyväksyntä tekee käyttäjästä jäsenen, hylkäys ei, ja käsitelty pyyntö poistuu odottavien listalta (uusi käsittely palauttaa 404) | automaattinen (Supertest) | paikallinen, CI | läpäisty |
+| T28 | Ryhmän jäsen voi julkaista ryhmän arvostelun (näkyvyys asetetaan palvelimella), sama käyttäjä voi julkaista myös julkisen arvostelun samasta elokuvasta ja toinen arvostelu samaan ryhmään palauttaa 409 | automaattinen (Supertest) | paikallinen, CI | läpäisty |
+| T29 | Ryhmän arvostelun julkaisu ei-jäsenenä tai olemattomaan ryhmään palauttaa 404 ja virheellinen groupId palauttaa 400 | automaattinen (Supertest) | paikallinen, CI | läpäisty |
+| T30 | Julkinen lista ei sisällä ryhmän arvosteluja, ja ?groupId= näyttää ne vain jäsenelle (ilman kirjautumista 401, ei-jäsenelle 404, virheelliselle tunnisteelle 400) | automaattinen (Supertest) | paikallinen, CI | läpäisty |

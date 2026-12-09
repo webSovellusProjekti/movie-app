@@ -214,3 +214,20 @@ CREATE TABLE IF NOT EXISTS public.group_join_requests (
 ALTER TABLE public.lists ADD COLUMN IF NOT EXISTS description text NULL;
 ALTER TABLE public.lists DROP CONSTRAINT IF EXISTS lists_description_length_check;
 ALTER TABLE public.lists ADD CONSTRAINT lists_description_length_check CHECK (description IS NULL OR char_length(description) <= 500);
+
+-- Ryhmän arvostelut: group_id tyhjä tarkoittaa julkista arvostelua
+ALTER TABLE public.reviews ADD COLUMN IF NOT EXISTS group_id int4 NULL REFERENCES public."groups"(id) ON DELETE CASCADE;
+
+-- Vanha sääntö (yksi arvostelu per käyttäjä ja elokuva) korvataan kahdella osittaisella säännöllä
+ALTER TABLE public.reviews DROP CONSTRAINT IF EXISTS reviews_user_movie_key;
+
+CREATE UNIQUE INDEX IF NOT EXISTS reviews_public_user_movie_key
+    ON public.reviews (user_id, movie_id) WHERE group_id IS NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS reviews_group_user_movie_key
+    ON public.reviews (user_id, movie_id, group_id) WHERE group_id IS NOT NULL;
+
+-- Ryhmän arvostelulla on näkyvyys group ja julkisella public
+ALTER TABLE public.reviews DROP CONSTRAINT IF EXISTS reviews_group_visibility_check;
+ALTER TABLE public.reviews ADD CONSTRAINT reviews_group_visibility_check
+    CHECK ((visibility = 'group') = (group_id IS NOT NULL));

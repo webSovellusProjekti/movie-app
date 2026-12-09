@@ -8,6 +8,7 @@ Tila: Luonnos
 erDiagram
     USERS ||--o{ REVIEWS : kirjoittaa
     MOVIES ||--o{ REVIEWS : saa
+    GROUPS ||--o{ REVIEWS : sisältää
 
     USERS {
         int id PK
@@ -28,6 +29,7 @@ erDiagram
         int rating "1-5"
         text body
         string visibility "public, group"
+        int group_id FK "tyhjä = julkinen arvostelu"
         timestamp created_at
     }
 ```
@@ -130,7 +132,6 @@ erDiagram
 
 ## Avoimet kysymykset
 
-- Sähköposti (salasanan palautus): ryhmä päätti lisätä email-kentän, koska salasanan palautus vaatii sen. Vaatimusmäärittelyn avoin kysymys koskee samaa asiaa, joten päätös viedään ryhmälle ja asiakkaalle.
-- Jos arvostelu näkyy vain ryhmälle (F24), mille ryhmälle? Ehdotus: arvostelulle lisätään liitostaulu REVIEW_GROUPS (review_id, group_id), jolloin yksi arvostelu voi näkyä useammalle ryhmälle. Ratkaistaan ryhmän kanssa.
+- Sähköposti (salasanan palautus): ryhmä päätti lisätä email-kentän, koska salasanan palautus vaatii sen.
 - Näkyvätkö listat haussa kaikille vai vain julkisiksi merkityt (ei vielä vaatimuksissa)? Ehdotus: vain julkiset listat näkyvät haussa.
-  - Jos on ryhmän jäsen, näkyvätkö ryhmän listat haussa? Ehdotus: kyllä, jos käyttäjä on ryhmän jäsen.
+- Jos on ryhmän jäsen, näkyvätkö ryhmän listat haussa? Ehdotus: kyllä, jos käyttäjä on ryhmän jäsen.

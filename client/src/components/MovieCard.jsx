@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import './MovieCard.css'
 
-export default function MovieCard({movie, isLoggedIn, userLists = [], groupLists = [], onSelectList, isLink = true, success }) {
+export default function MovieCard({movie, isLoggedIn, userLists = [], groupLists = [], onSelectList, isLink = true, success, alreadyAdded = false }) {
     //Katsotaan elokuvanm url osite ja jos ei löydy niin arvoksi null
     const posterUrl = movie.poster_path 
     ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` 
@@ -62,7 +62,8 @@ return (
                         
                         <optgroup label="Käyttäjän listat">
                         {userLists.map((list) => (
-                            <option key={list.id} value={list.id}>
+                            <option key={`user-${list.id}`}
+                                value={list.id}>
                                {list.name}
                             </option>
                         ))}
@@ -82,11 +83,12 @@ return (
                         <option value="" disabled>Ryhmien listat</option>
                         
                         <optgroup label="Ryhmien listat">
-                            {groupLists.map((list) => (
-                                <option key={list.id} value={list.id}>
-                                    {list.group_name} - {list.name}
-                                </option>
-                            ))}
+                        {groupLists.map((list) => (
+                            <option key={`group-${list.id}`} 
+                                value={list.id}>
+                                {list.group_name} - {list.name}
+                            </option>
+                        ))}
                         </optgroup>
                     </select>
                 </>
@@ -95,6 +97,12 @@ return (
             {success && (
                 <p className="success-message">
                     Elokuva lisäys onnistui!
+                </p>
+            )}
+
+            {alreadyAdded && (
+                <p className="error-message">
+                    Elokuva on jo tällä listalla!
                 </p>
             )}
 
