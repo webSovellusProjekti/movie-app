@@ -1,8 +1,19 @@
 #header{
-    background-image: url(../assets/maisemakuva.jpg);
-    min-height: 17.5rem;
-    width: 100%;
+    background-image: url(../assets/MelekosetElokuvat.jpg);
+    min-height: 25rem;
+    background-color: var(--color-white);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
+}
+
+@media (max-width: 600px){
+    #header {
+        background-image: url(../assets/MelekosetElokuvat.jpg);
+        min-height: 10rem;
+        background-color: var(--color-white);
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
 }
