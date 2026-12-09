@@ -102,32 +102,33 @@ export async function createGroupList(req, res) {
 
  // Haetaan ryhmän listat
 export async function getGroupListsController(req, res) {
-    const groupId = Number(req.params.id);
     const userId = req.session.user.id;
 
-    if (!Number.isInteger(groupId) || groupId <= 0) {
-        return res.status(400).json({
-            error: 'Virheellinen ryhmän tunniste.'
-        });
-    }
-
     try {
-        // Tarkistetaan, että ryhmä on olemassa ja käyttäjä on jäsen
-        const group = await getGroupForUser(groupId, userId);
+        // Haetaan käyttäjän ryhmät
+        const groups = await listGroupsForUser(userId);
 
-        if (!group) {
-            return res.status(404).json({
-                error: 'Ryhmää ei löydy.'
-            });
-        }
+        // Otetaan mukaan vain ryhmät, joiden jäsen käyttäjä on
+        const memberGroups = groups.filter(group => group.is_member);
 
-        if (!group.is_member) {
-            return res.status(403).json({
-                error: 'Vain ryhmän jäsenet voivat nähdä ryhmän listat.'
-            });
-        }
+        // Haetaan jokaisen ryhmän listat
+        const groupLists = await Promise.all(
+            memberGroups.map(async (group) => {
+                const lists = await getGroupLists({
+                    groupId: group.id,
+                    userId
+                });
 
-        const lists = await getGroupLists({ groupId, userId });
+                // Lisätään ryhmän nimi jokaiselle listalle
+                return lists.map(list => ({
+                    ...list,
+                    group_name: group.name
+                }));
+            })
+        );
+
+        // Yhdistetään kaikkien ryhmien listat yhdeksi taulukoksi
+        const lists = groupLists.flat();
 
         return res.status(200).json({ lists });
 

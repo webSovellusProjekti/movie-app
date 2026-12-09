@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { api } from '../services/api' //api-funktion käyttämiseen
 // import './NewList.css'
 
-export default function NewList() {
+export default function NewList({ onListCreated }) {
 
     //nimeen
     const [name, setName] = useState('')
@@ -33,6 +33,10 @@ export default function NewList() {
             setSuccess('Lista luotu onnistuneesti!')
             setError('')
             setName('')    
+
+            // Päivitetään lista
+            await onListCreated()
+
         //Tyhjennetään lomake
         } catch (error){
             setError('Listan luominen epäonnistui.')
