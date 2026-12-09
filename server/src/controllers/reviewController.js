@@ -1,9 +1,15 @@
-import { createReview as saveReview, getPublicReviews, deleteReview as removeReview, updateReview as editReview } from '../services/reviewService.js';
+import {
+  createReview as saveReview,
+  getPublicReviews,
+  getGroupReviews,
+  deleteReview as removeReview,
+  updateReview as editReview
+} from '../services/reviewService.js';
 
-// Tallentaa käyttäjän julkisen arvostelun
+// Tallentaa käyttäjän arvostelun. Jos groupId on annettu, arvostelu on ryhmän arvostelu.
 export async function createReview(req, res) {
   const { id } = req.params;
-  const { review, rating } = req.body;
+  const { review, rating, groupId } = req.body;
 
   // Tarkistetaan elokuvan tunniste
   if (!/^\d+$/.test(id)) {
@@ -13,11 +19,11 @@ export async function createReview(req, res) {
   }
 
   // Tarkistetaan arvosana
-if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-  return res.status(400).json({
-    error: 'Arvosanan pitää olla kokonaisluku väliltä 1–5.'
-  });
-}
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({
+      error: 'Arvosanan pitää olla kokonaisluku väliltä 1–5.'
+    });
+  }
 
   // Tarkistetaan arvostelun sisältö
   if (typeof review !== 'string' || !review.trim()) {
@@ -46,19 +52,35 @@ if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     });
   }
 
+  // Ryhmän tunniste on valinnainen: puuttuva tarkoittaa julkista arvostelua
+  const hasGroup = groupId !== undefined && groupId !== null;
+
+  if (hasGroup && (!Number.isInteger(groupId) || groupId <= 0)) {
+    return res.status(400).json({
+      error: 'Virheellinen ryhmän tunniste.'
+    });
+  }
+
   try {
     const savedReview = await saveReview({
       tmdbId: Number(id),
       userId: req.session.user.id,
       body: review.trim(),
-      rating
+      rating,
+      groupId: hasGroup ? groupId : null
     });
+
+    // Käyttäjä ei ole ryhmän jäsen tai ryhmää ei ole
+    if (!savedReview) {
+      return res.status(404).json({
+        error: 'Ryhmää ei löytynyt.'
+      });
+    }
 
     return res.status(201).json({
       message: 'Arvostelu julkaistiin onnistuneesti.',
       review: savedReview
     });
-
   } catch (err) {
     // Käyttäjä on jo arvostellut saman elokuvan
     if (err.code === '23505') {
@@ -67,17 +89,15 @@ if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       });
     }
 
-    console.error('Creating review failed:', err);
-
-    return res.status(500).json({
-      error: 'Arvostelun julkaiseminen epäonnistui.'
-    });
+    // Muut virheet välitetään keskitetylle virheenkäsittelijälle
+    throw err;
   }
 }
 
- // Hakee elokuvan julkiset arvostelut
+// Hakee elokuvan arvostelut: oletuksena julkiset, ?groupId= antaa ryhmän arvostelut jäsenelle
 export async function getMovieReviews(req, res) {
   const { id } = req.params;
+  const { groupId } = req.query;
 
   // Tarkistetaan elokuvan tunniste
   if (!/^\d+$/.test(id)) {
@@ -86,58 +106,68 @@ export async function getMovieReviews(req, res) {
     });
   }
 
-  try {
-    const reviews = await getPublicReviews(Number(id));
+  if (groupId !== undefined) {
+    if (typeof groupId !== 'string' || !/^\d+$/.test(groupId) || Number(groupId) <= 0) {
+      return res.status(400).json({
+        error: 'Virheellinen ryhmän tunniste.'
+      });
+    }
 
-    return res.status(200).json({ reviews });
+    if (!req.session?.user) {
+      return res.status(401).json({
+        error: 'Kirjautuminen vaaditaan.'
+      });
+    }
 
-  } catch (err) {
-    console.error('Fetching reviews failed:', err);
-
-    return res.status(500).json({
-      error: 'Arvostelujen hakeminen epäonnistui.'
+    const groupReviews = await getGroupReviews({
+      tmdbId: Number(id),
+      groupId: Number(groupId),
+      userId: req.session.user.id
     });
+
+    // Käyttäjä ei ole ryhmän jäsen tai ryhmää ei ole
+    if (!groupReviews) {
+      return res.status(404).json({
+        error: 'Ryhmää ei löytynyt.'
+      });
+    }
+
+    return res.status(200).json(groupReviews);
   }
+
+  const reviews = await getPublicReviews(Number(id));
+  return res.status(200).json(reviews);
 }
 
-// Poistaa kirjautuneen käyttäjän oman arvostelun
+// Poistetaan oma arvostelu
 export async function deleteReview(req, res) {
   const { reviewId } = req.params;
 
   // Tarkistetaan arvostelun tunniste
-  if (!/^\d+$/.test(reviewId)) {
+  if (!/^\d+$/.test(reviewId) || Number(reviewId) <= 0) {
     return res.status(400).json({
       error: 'Virheellinen arvostelun tunniste.'
     });
   }
 
-  try {
-    const deleted = await removeReview(
-      Number(reviewId),
-      req.session.user.id
-    );
+  const deleted = await removeReview(
+    Number(reviewId),
+    req.session.user.id
+  );
 
-    if (!deleted) {
-      return res.status(404).json({
-        error: 'Arvostelua ei löytynyt tai sinulla ei ole oikeutta poistaa sitä.'
-      });
-    }
-
-    return res.status(200).json({
-      message: 'Arvostelu poistettiin onnistuneesti.'
-    });
-
-  } catch (err) {
-    console.error('Deleting review failed:', err);
-
-    return res.status(500).json({
-      error: 'Arvostelun poistaminen epäonnistui.'
+  if (!deleted) {
+    return res.status(404).json({
+      error: 'Arvostelua ei löytynyt tai sinulla ei ole oikeutta poistaa sitä.'
     });
   }
+
+  return res.status(200).json({
+    message: 'Arvostelu poistettiin onnistuneesti.'
+  });
 }
 
 // Päivitetään olemassa oleva arvostelu
-export const updateReview = async (req, res) => {
+export async function updateReview(req, res) {
   const { id } = req.params;
   const { review, rating } = req.body;
 
@@ -151,7 +181,7 @@ export const updateReview = async (req, res) => {
   // Tarkistetaan arvosana
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
     return res.status(400).json({
-      error: 'Arvosanan pitää olla kokonaisluku väliltä 1–5.'
+      error: 'Arvosanan pitää olla kokonaisluku väliltä 1-5.'
     });
   }
 
@@ -180,30 +210,21 @@ export const updateReview = async (req, res) => {
     });
   }
 
-  try {
-    const updatedReview = await editReview(
-      Number(id),
-      req.session.user.id,
-      review.trim(),
-      rating
-    );
+  const updatedReview = await editReview(
+    Number(id),
+    req.session.user.id,
+    review.trim(),
+    rating
+  );
 
-    if (!updatedReview) {
-      return res.status(404).json({
-        error: 'Arvostelua ei löytynyt tai sinulla ei ole oikeutta muokata sitä.'
-      });
-    }
-
-    return res.status(200).json({
-      message: 'Arvostelu päivitettiin onnistuneesti.',
-      review: updatedReview
-    });
-
-  } catch (err) {
-    console.error('Updating review failed:', err);
-
-    return res.status(500).json({
-      error: 'Arvostelun päivittäminen epäonnistui.'
+  if (!updatedReview) {
+    return res.status(404).json({
+      error: 'Arvostelua ei löytynyt tai sinulla ei ole oikeutta muokata sitä.'
     });
   }
+
+  return res.status(200).json({
+    message: 'Arvostelu päivitetään onnistuneesti.',
+    review: updatedReview
+  });
 }
