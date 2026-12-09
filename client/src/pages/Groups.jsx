@@ -103,7 +103,7 @@ export default function Groups() {
 
             {/* Julkiset ryhmät */}
             <div className={`group-column public-column ${activeTab === 'public' ? 'tab-active' : ''}`}>
-                <h2>Julkiset</h2>
+                <h3>Julkiset</h3>
 
                 {publicGroups.length === 0 ? (
                     <p className="no-results">Ei haku tuloksia</p>
@@ -121,7 +121,7 @@ export default function Groups() {
 
             {/* Yksityiset ryhmät */}
             <div className={`group-column private-column ${activeTab === 'private' ? 'tab-active' : ''}`}>
-                <h2>Yksityiset</h2>
+                <h3>Yksityiset</h3>
 
                 {privateGroups.length === 0 ? (
                     <p className="no-results">Ei haku tuloksia</p>
