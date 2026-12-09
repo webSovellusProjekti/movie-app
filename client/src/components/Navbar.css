@@ -1,19 +1,20 @@
-.mb-4{
-    margin-bottom:0!important;
-}
 .navbar-nav {
     width: auto;
     display: flex;
-    justify-content: flex-start;
+    flex-direction: row;
     align-items: center;
     gap: 2rem;
+    flex-wrap: nowrap;
 }
+
 .navbar {
     font-size: var(--font-size-large);
 }
+
 .navbar-toggler {
     margin-left: auto;
 }
+
 .navbar .nav-link {
     color: var(--color-text);
     transition: color var(--transition-normal);
@@ -49,12 +50,25 @@
     background-color: var(--color-surface-hover);
 }
 
-.navbar-auth {
-    margin-left: auto !important;
-}
-
 .navbar-collapse {
     flex-grow: 1;
     display: flex;
-    justify-content: flex-end;
+    align-items: center;
+    flex-direction: row;
+    position: relative;
 }
+
+.navbar-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: row;
+    flex-wrap: nowrap;
+}
+
+.navbar-right {
+    margin-left: auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+}
+
