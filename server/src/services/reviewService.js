@@ -101,7 +101,7 @@ export async function getGroupReviews({ tmdbId, groupId, userId }) {
        r.user_id,
        r.rating,
        r.body,
-       r.created_at
+       r.created_at,
        u.username
      FROM reviews r
      JOIN movies m ON r.movie_id = m.id
