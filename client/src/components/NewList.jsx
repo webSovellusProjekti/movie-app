@@ -10,6 +10,9 @@ export default function NewList({ onListCreated }) {
     
     //Asetetaan julkiseksi automaattisesti
     const [visibility, setVisibility] = useState('public')
+
+    //Kuvaukseen
+    const [description, setDescription] = useState('')
     
     //Virheilmoitus
     const [error, setError]= useState("");
@@ -26,6 +29,7 @@ export default function NewList({ onListCreated }) {
                 method: 'POST', //Luodaan uusi lista
                 body: JSON.stringify ({ //Muuttaa listan tiedot json muotoon.
                 name: name,
+                description: description,
                 visibility: visibility,
                 })
             });
@@ -33,6 +37,7 @@ export default function NewList({ onListCreated }) {
             setSuccess('Lista luotu onnistuneesti!')
             setError('')
             setName('')    
+            setDescription('')
 
             // Päivitetään lista
             await onListCreated()
@@ -59,6 +64,16 @@ export default function NewList({ onListCreated }) {
             placeholder="Nimi..."
             rows={1}
             maxLength={100}  
+        />
+
+        <p>Listan kuvaus</p>
+        <textarea
+            type="text"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Kuvaus..."
+            rows={5}
+            maxLength={500}  
         />
 
         <div className ="visbility-container">

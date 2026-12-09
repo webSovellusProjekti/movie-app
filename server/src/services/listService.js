@@ -216,13 +216,13 @@ export async function updateList({ listId, userId, description }) {
 }
 
 // Haetaan julkinen lista ja sen elokuvat
-export async function getPublicList(listId) {
+export async function getList(listId) {
 
   // Haetaan listan tiedot vain, jos lista on julkinen
   const listResult = await pool.query(
     `SELECT id, name, description, type, visibility, user_id
      FROM lists
-     WHERE id = $1 AND visibility = 'public'`,
+     WHERE id = $1`,
     [listId]
   );
 

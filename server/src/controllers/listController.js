@@ -7,7 +7,7 @@ import {
   movieAddition,
   getListMovies,
   deleteList,
-  getPublicList,
+  getList,
   getGroupLists,
   updateList
 } from '../services/listService.js';
@@ -342,13 +342,13 @@ export async function sharedList(req, res) {
     });
   }
 
-  // Haetaan vain julkinen lista
-  const result = await getPublicList(id);
+  // Haetaan listat
+  const result = await getList(id);
 
   // Listaa ei löydy tai se ei ole julkinen
   if (!result) {
     return res.status(404).json({
-      error: 'Julkista listaa ei löytynyt.'
+      error: 'Listaa ei löytynyt.'
     });
   }
 

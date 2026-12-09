@@ -30,7 +30,7 @@ router.delete('/:id', requireAuth, remove)
 // Listan kuvaksen muokkaus
 router.patch('/:id', requireAuth, update);
 
-// Haetaan julkinen lista jakolinkillä
+// Haetaan lista jakolinkillä
 router.get('/jaettu/:id', sharedList);
 
 router.get('/groups/lists', requireAuth, getGroupListsController);

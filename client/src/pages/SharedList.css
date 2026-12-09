@@ -1,0 +1,23 @@
+/* Listojen yleinen asettelu */
+.lists-container,
+.oneList-container {
+    background-color: var(--color-white);
+    border: var(--card-border);
+    border-radius: var(--card-radius);
+    padding: 1.5rem;
+}
+
+.lists-container {
+    margin: 2rem;
+}
+
+.oneList-container {
+    margin: 2rem;
+}
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .oneList-container {
+        margin: 2rem 1rem;
+        gap: 2rem;
+    }
+}

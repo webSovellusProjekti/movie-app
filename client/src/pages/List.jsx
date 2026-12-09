@@ -14,8 +14,13 @@ export default function MyList() {
     const [searchTerm, setSearchTerm] = useState('');
     
     //Listojen elokuvat
-    const [listMovies, setListMovies] = useState({})
+    const [listMovies, setListMovies] = useState({});
 
+    //Näytettävät listat
+    const [filteredLists, setFilteredLists] = useState([])
+
+    const [activeTab, setActiveTab] = useState('public')
+    
     const navigate = useNavigate();
 
     //Tarkistetaan kirjautuminen
@@ -28,10 +33,12 @@ export default function MyList() {
             const userLists = data.lists ?? []
 
             setLists(userLists)
+            setFilteredLists(userLists)
 
             // Haetaan jokaisen listan elokuvat
             const movieResults = await Promise.all(
             userLists.map(async (list) => {
+                
                 const movieData = await api(`/lists/${list.id}/movies`);
 
                 return [list.id, movieData.movies ?? []]
@@ -60,6 +67,16 @@ export default function MyList() {
         setLists(results)
     }
 
+    //Aakkosjärjestykseen
+    const publicLists = filteredLists
+        .filter((list) => list.visibility === 'public')
+        .sort((a, b) => a.name.localeCompare(b.name, 'fi', { sensitivity: 'base'}))
+
+    const privateLists = filteredLists
+        .filter((list) => list.visibility === 'private')    
+        .sort((a, b) => a.name.localeCompare(b.name, 'fi', { sensitivity: 'base'}))
+
+
     async function deleteList(id){
         //Varmistusviesti listan poistamisesta
         const confirmed = window.confirm(
@@ -84,6 +101,18 @@ export default function MyList() {
         }
     }
 
+    //Elokuvan poistaminen listalta
+    async function removeMovieFromList(listId, movieId) {
+        try {
+            await api(`/lists/${listId}/movies/${movieId}`, {
+                method: 'DELETE'
+            });
+        } catch (error) {
+            console.error('Elokuvan poistaminen listalta epäonnistui:', error);
+            alert(error.message);
+        }
+    }
+    
     // Listan jakolinkin kopiointi
     const shareList = async (listId) => {
         // Muodostetaan linkki, johon lisätään listan ID
@@ -99,9 +128,9 @@ export default function MyList() {
     };
 
 return (
-    <div className="lists-container"> 
-
-        <div>
+    <div>
+        <div className="lists-container"> 
+        <h1>Listat</h1>
     
             {/* enter painikkeen toimivuus */}
             <form onSubmit={(e) => {
@@ -119,25 +148,28 @@ return (
 
                     <button type="submit">Hae</button>
             </form>
-
         </div>
 
         <div className= "list-columns">
 
             {/* Julkiset listat */}
-            <div className="list-section">
+            <div className={`list-columns public-column ${activeTab === 'public' ? 'tab-active' : ''}`}>
                 <h3>Julkiset listat</h3>
 
-            {lists.filter(list => list.visibility === 'public').length === 0 ? (
-                <p>Ei julkisia listoja.</p>
+            {publicLists.length === 0 ? (
+                <p className="no-results">Ei julkisia listoja.</p>
             ) : (
-                lists
-                    .filter(list => list.visibility === 'public')
-                    .map(list => (
-                    <div key={list.id} className="oneList-container">
+                publicLists.map((list)=> (
+                    <div 
+                    onClick={() => navigate(`/jaettu/${list.id}`)}
+                    key={list.id} className="oneList-container">
 
                     <h3>{list.name}</h3>
+                    
                     <p>Julkinen lista</p>
+
+                    <h6>Kuvaus</h6>
+                    <p>{list.description}</p>
 
                     <h6>Listan elokuvat</h6>
 
@@ -151,6 +183,13 @@ return (
                                     key={movie.id}
                                     onClick={() => navigate(`/movies/${movie.id}`)}>
                                     {movie.title}
+
+                                    <button onClick={(e) => {
+                                        e.stopPropagation();
+                                        removeMovieFromList(list.id, movie.id);
+                                    }}>
+                                        Poista
+                                    </button>
                                 </p>
                             ))
                         )}
@@ -172,21 +211,25 @@ return (
     
 
     {/* Yksityiset listat */}
-    <div className="list-section">
+    <div className={`list-columns private-column ${activeTab === 'private' ? 'tab-active' : ''}`}>
         <h3>Yksityiset listat</h3>
 
-        {lists.filter(list => list.visibility === 'private').length === 0 ? (
-            <p>Ei yksityisiä listoja.</p>
+        
+
+        {privateLists.length === 0 ? (
+            <p className="no-results">Ei listoja</p>
         ) : (
-            lists
-                .filter(list => list.visibility === 'private')
-                .map(list => (
-                    <div key={list.id} className="oneList-container">
+            privateLists.map((list) => (
+                <div 
+                    key={list.id}className="oneList-container">
+                   
+                    <h3>{list.name}</h3>
+                    <p>Yksityinen lista</p>
 
-                        <h3>{list.name}</h3>
-                        <p>Yksityinen lista</p>
+                    <h6>Kuvaus</h6>
+                    <p>{list.description}</p>
 
-                        <h6>Listan elokuvat</h6>
+                    <h6>Listan elokuvat</h6>
 
                         {(listMovies[list.id] ?? []).length === 0 ? (
                             <p>Listalla ei ole vielä elokuvia.</p>
@@ -194,9 +237,15 @@ return (
                             listMovies[list.id].map(movie => (
                                 <p
                                     key={movie.id}
-                                    onClick={() => navigate(`/movies/${movie.id}`)}
-                                >
+                                    onClick={() => navigate(`/movies/${movie.id}`)}>
                                     {movie.title}
+
+                                    <button onClick={(e) => {
+                                        e.stopPropagation();
+                                        removeMovieFromList(list.id, movie.id);
+                                    }}>
+                                        Poista
+                                    </button>
                                     
                                 </p>
                             ))
