@@ -35,14 +35,21 @@ export async function createGroup({ name, description, visibility, userId }) {
   }
 }
 
-
-
 // Ryhmästä poistuminen
 export async function leaveGroup({ groupId, userId }) {
   const client = await pool.connect();
 
   try {
     await client.query('BEGIN');
+
+    // Lukitaan ryhmä transaktion ajaksi
+    await client.query(
+      `SELECT id
+      FROM groups
+      WHERE id = $1
+      FOR UPDATE`,
+      [groupId]
+    );
 
     // Tarkistetaan käyttäjän rooli ryhmässä
     const memberResult = await client.query(
@@ -60,6 +67,51 @@ export async function leaveGroup({ groupId, userId }) {
 
     // Jos käyttäjä on ylläpitäjä, poistetaan koko ryhmä
     if (memberResult.rows[0].role === 'admin') {
+
+      // Etsitään uusi ylläpitäjä käyttäjänimen perusteella aakkosjärjestyksessä
+      const nextAdmin = await client.query(
+        `SELECT gm.user_id
+        FROM group_members gm
+        JOIN users u ON u.id = gm.user_id
+        WHERE gm.group_id = $1
+          AND gm.user_id != $2
+        ORDER BY LOWER(u.username), gm.joined_at, gm.user_id
+        LIMIT 1
+        FOR UPDATE OF gm
+        `,
+        [groupId, userId]
+      )
+
+      // Jos ryhmässä on muita jäseniä
+      if (nextAdmin.rows.length > 0) {
+        const newAdminId = nextAdmin.rows[0].user_id
+
+        // Siirretään ylläpitäjän rooli toiselle jäsenelle
+        await client.query(
+          `UPDATE group_members
+          SET role = 'admin'
+          WHERE group_id = $1 AND user_id = $2
+          `,
+          [groupId, newAdminId]
+        );
+
+        // Poistetaan entinen ylläpitäjä ryhmästä
+        await client.query(
+          `DELETE FROM group_members
+          WHERE group_id = $1 AND user_id = $2`,
+          [groupId, userId]
+        );
+
+        await client.query('COMMIT');
+
+        return {
+          deleted: false,
+          adminTransferred: true,
+          newAdminId
+        };
+      }
+
+      // Jos muita jäseniä ei ole, poistetaan koko ryhmä
       await client.query(
         `DELETE FROM groups
          WHERE id = $1`,

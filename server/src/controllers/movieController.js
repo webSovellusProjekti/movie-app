@@ -12,6 +12,7 @@ export async function popularMovies(req, res) {
 // Hakee elokuvia: yksi pääehto (q, actor, director tai genre) ja valinnainen year
 export async function search(req, res) {
   const { q, actor, director, genre, year } = req.query;
+  console.log('MOVIE SEARCH:', req.query);
 
   const isText = (value) => typeof value === 'string' && value.trim() !== '';
 

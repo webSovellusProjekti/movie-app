@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { api } from '../services/api' //api-funktion käyttämiseen
 import './NewGroup.css'
 
-export default function NewGroup() {
+export default function NewGroup({ onGroupCreated }) {
 
     //nimeen
     const [name, setName] = useState('')
@@ -38,6 +38,9 @@ export default function NewGroup() {
             setError('')
             setName('')
             setDescription('')
+
+            // Päivitetään ryhmälista
+            await onGroupCreated()
 
         //Tyhjennetään lomake
         } catch (error){
@@ -76,11 +79,15 @@ export default function NewGroup() {
         <p>Valitse</p>
 
         {/* Painikkeet julkisuudesta */}
-        <button type= "button" onClick = {() => setVisibility('public')}>
+        <button type= "button" 
+        className={visibility === 'public' ? 'visibility-button selected' : 'visibility-button'}
+        onClick = {() => setVisibility('public')}>
             Julkinen
         </button>
 
-        <button type= "button" onClick = {() => setVisibility('private')}>
+        <button type= "button"
+        className={visibility === 'private' ? 'visibility-button selected' : 'visibility-button'}
+        onClick = {() => setVisibility('private')}>
             Yksityinen
         </button>
 

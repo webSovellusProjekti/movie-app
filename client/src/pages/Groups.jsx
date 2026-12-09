@@ -16,6 +16,8 @@ export default function Groups() {
     // Näytettävät ryhmät
     const [filteredGroups, setFilteredGroups] = useState([])
 
+    const [activeTab, setActiveTab] = useState('public')
+
     const navigate = useNavigate();
 
     //Suoritetaan ensimmäisenä sivun lataamisesta
@@ -45,6 +47,14 @@ export default function Groups() {
         setFilteredGroups(results)
     }
 
+    const publicGroups = filteredGroups
+        .filter((group) => group.visibility === 'public')
+        .sort((a, b) => a.name.localeCompare(b.name, 'fi', { sensitivity: 'base'}))
+
+    const privateGroups = filteredGroups
+        .filter((group) => group.visibility === 'private')
+        .sort((a, b) => a.name.localeCompare(b.name, 'fi', { sensitivity: 'base'}))
+
   return (
     <div>
         
@@ -69,22 +79,68 @@ export default function Groups() {
             </form>
 
         </div>
-            
-            {/* Käydään kaikki ryhmät läpi ja näytetään yksi kerrallaan */}
-                {filteredGroups.map((group) => (
-                    <div key={group.id} className = "searchGroups-container">
-                    <div
-                    onClick={() => navigate(`/ryhmat/${group.id}`)}>
-                    <h4>{group.name}</h4>
-                    {group.visibility === 'public' ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}
-                    <p>{group.description}</p>
 
-                    </div>
-                    </div>
-                ))}
+        {/* Mobiilin välilehdet */}
+        <div className="groups-tabs">
+            <button
+                type="button"
+                className={activeTab === 'public' ? 'active' : ''}
+                onClick={() => setActiveTab('public')}
+            >
+                Julkiset ({publicGroups.length})
+            </button>
+
+            <button
+                type="button"
+                className={activeTab === 'private' ? 'active' : ''}
+                onClick={() => setActiveTab('private')}
+            >
+                Yksityiset ({privateGroups.length})
+            </button>
+        </div>
+                    
+        <div className="groups-columns">
+
+            {/* Julkiset ryhmät */}
+            <div className={`group-column public-column ${activeTab === 'public' ? 'tab-active' : ''}`}>
+                <h2>Julkiset</h2>
+
+                {publicGroups.length === 0 ? (
+                    <p className="no-results">Ei haku tuloksia</p>
+                ) : (
+                    publicGroups.map((group) => (
+                        <div key={group.id} className="searchGroups-container">
+                            <div onClick={() => navigate(`/ryhmat/${group.id}`)}>
+                                <h4>{group.name}</h4>
+                                <p>{group.description}</p>
+                            </div>
+                        </div>
+                    ))
+                )}
+            </div>
+
+            {/* Yksityiset ryhmät */}
+            <div className={`group-column private-column ${activeTab === 'private' ? 'tab-active' : ''}`}>
+                <h2>Yksityiset</h2>
+
+                {privateGroups.length === 0 ? (
+                    <p className="no-results">Ei haku tuloksia</p>
+                ) : (
+                    privateGroups.map((group) => (
+                        <div key={group.id} className="searchGroups-container">
+                            <div onClick={() => navigate(`/ryhmat/${group.id}`)}>
+                                <h4>{group.name}</h4>
+                                <p>{group.description}</p>
+                            </div>
+                        </div>
+                    ))
+                )}
+                            </div>
+
+        </div> 
 
         {/* Ohjautuu NewGroup komponenttiin */}
-        <NewGroup/>
+        <NewGroup onGroupCreated={fetchGroups}/>
 
     </div>
   )

@@ -1,18 +1,91 @@
-/* Ryhmät sivu */
+/* Ryhmät-sivu */
 .groups-container {
     text-align: center;
     margin-bottom: 3rem;
 }
 
-.searchGroups-container {
+/* Julkiset ja yksityiset omiin sarakkeisiin */
+.groups-columns {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-    width: 30%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    margin: var(--spacing-medium);
+}
+
+.group-column {
+    min-width: 0;
+}
+
+.group-column h2 {
+    margin-bottom: var(--spacing-medium);
+}
+
+/* Yksittäinen ryhmäkortti */
+.searchGroups-container {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
     background-color: var(--color-surface);
     border: var(--card-border);
     border-radius: var(--card-radius);
-    gap: 5rem;
-    margin: 2rem;
+    margin-bottom: var(--spacing-medium);
     padding: 1.5rem;
     cursor: pointer;
+}
+
+/* Kortin sisältö */
+.searchGroups-container > div {
+    min-width: 0;
+}
+
+.searchGroups-container h4 {
+    margin: 0 0 0.75rem;
+}
+
+.searchGroups-container p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Kapeat näytöt */
+@media (max-width: 48rem) {
+    .groups-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Mobiilin välilehdet */
+.groups-tabs {
+    display: none;
+}
+
+.no-results {
+    text-align: center;
+    margin: 3rem 0;
+    font-size: large;
+}
+
+@media (max-width: 48rem) {
+    .groups-tabs {
+        display: flex;
+        gap: var(--spacing-small);
+        margin: var(--spacing-medium);
+    }
+
+    .groups-tabs button {
+        flex: 1;
+    }
+
+    .groups-tabs button.active {
+        background-color: var(--color-gray-dark);
+        color: var(--color-white);
+    }
+
+    .group-column {
+        display: none;
+    }
+
+    .group-column.tab-active {
+        display: block;
+    }
 }

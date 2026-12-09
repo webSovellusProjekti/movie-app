@@ -105,11 +105,14 @@ export async function searchMoviesByActor(name, year) {
     throw new Error('VITE_TMDB_API_KEY puuttuu');
   }
 
+  const searchTerm = String(name).trim().toLocaleLowerCase('fi-FI');
+
   // 1. Etsitään henkilö nimellä
   const personParams = new URLSearchParams({
     api_key: apiKey,
     query: name,
-    language: 'fi-FI'
+    language: 'fi-FI',
+    page: '1'
   });
 
   const personResponse = await fetch(`${TMDB_BASE_URL}/search/person?${personParams}`);
@@ -118,34 +121,76 @@ export async function searchMoviesByActor(name, year) {
     throw new UpstreamError(`TMDB-pyyntö epäonnistui: ${personResponse.status}`);
   }
 
-  const personData = await personResponse.json();
-  const person = personData.results?.[0];
+  const firstPage = await personResponse.json();
+  let people = firstPage.results ?? [];
 
-  // Ketään ei löytynyt
-  if (!person) {
+  // Haetaan tarvittaessa lisää henkilöhaun sivuja
+  const totalPages = Math.min(firstPage.total_pages ?? 1, 5);
+
+  for (let page = 2; page <= totalPages; page++) {
+    personParams.set('page', String(page));
+
+    const response = await fetch(
+      `${TMDB_BASE_URL}/search/person?${personParams}`
+    );
+
+    if (!response.ok) {
+      throw new UpstreamError(`TMDB-pyyntö epäonnistui: ${response.status}`);
+    }
+
+    const data = await response.json();
+    people = [...people, ...(data.results ?? [])];
+  }
+
+  // Otetaan mukaan kaikki henkilöt, joiden nimi sisältää hakusanan
+  const matchingPeople = people.filter((person) =>
+    person.name.toLocaleLowerCase('fi-FI').includes(searchTerm))
+    .sort((a, b) => b.popularity - a.popularity)
+    .slice(0, 20);
+
+  if (matchingPeople.length === 0) {
     return [];
   }
 
-  // 2. Haetaan henkilön elokuvat suosituimmat järjestyksessä
-  const movieParams = new URLSearchParams({
-    api_key: apiKey,
-    with_cast: String(person.id),
-    sort_by: 'popularity.desc',
-    language: 'fi-FI'
-  });
+  // 2. Haetaan henkilön elokuvat
+  const allMovies = [];
+  const addedMoviesId = new Set();
 
-  if (year) {
-    movieParams.set('primary_release_year', String(year));
+  for (const person of matchingPeople){
+    const creditsParams = new URLSearchParams({
+      api_key: apiKey,
+      language: 'fi-FI'
+    });
+
+    const creditsResponse = await fetch(
+      `${TMDB_BASE_URL}/person/${person.id}/movie_credits?${creditsParams}`
+    );
+
+    if(!creditsResponse.ok) {
+      throw new UpstreamError(`TMDB-pyyntö epäonnistui: ${creditsResponse.status}`);
+    }
+
+    const credits = await creditsResponse.json();
+
+    // Näyttelijän elokuvat aakkosjärjestyksessä
+    const movies = (credits.cast ?? [])
+      .filter((movie) =>
+        !year || movie.release_date?.startsWith(String(year))
+      )
+      .sort((a, b) =>
+      (b.primary_date ?? '').localeCompare(a.release_date)
+    );
+
+    // Lisätään elokuvat tuloksiin, tarkistetaan ettei ole kahdesti
+    for (const movie of movies) {
+      if(!addedMoviesId.has(movie.id)) {
+        addedMoviesId.add(movie.id);
+        allMovies.push(movie);
+      }
+    }
   }
 
-  const movieResponse = await fetch(`${TMDB_BASE_URL}/discover/movie?${movieParams}`);
-
-  if (!movieResponse.ok) {
-    throw new UpstreamError(`TMDB-pyyntö epäonnistui: ${movieResponse.status}`);
-  }
-
-  const movieData = await movieResponse.json();
-  return movieData.results ?? [];
+  return allMovies;
 }
 
 // Hakee elokuvia ohjaajan nimellä: ensin henkilö, sitten hänen ohjatut elokuvat
@@ -156,11 +201,14 @@ export async function searchMoviesByDirector(name, year) {
     throw new Error('VITE_TMDB_API_KEY puuttuu');
   }
 
+  const searchTerm = String(name).trim().toLocaleLowerCase('fi-FI');
+
   // 1. Etsitään henkilö nimellä
   const personParams = new URLSearchParams({
     api_key: apiKey,
     query: name,
-    language: 'fi-FI'
+    language: 'fi-FI',
+    page: '1'
   });
 
   const personResponse = await fetch(`${TMDB_BASE_URL}/search/person?${personParams}`);
@@ -169,36 +217,76 @@ export async function searchMoviesByDirector(name, year) {
     throw new UpstreamError(`TMDB-pyyntö epäonnistui: ${personResponse.status}`);
   }
 
-  const personData = await personResponse.json();
-  const person = personData.results?.[0];
+  const firstPage = await personResponse.json();
+  let people = firstPage.results ?? [];
 
-  if (!person) {
+  // Haetaan enintään viisi henkilöhaun sivua
+  const totalPages = Math.min(firstPage.total_pages ?? 1, 5);
+
+  for (let page = 2; page <= totalPages; page++) {
+    personParams.set('page', String(page));
+
+    const response = await fetch(
+      `${TMDB_BASE_URL}/search/person?${personParams}`
+    );
+
+    if (!response.ok) {
+      throw new UpstreamError(`TMDB-pyyntö epäonnistui: ${response.status}`);
+    }
+
+    const data = await response.json();
+    people = [...people, ...(data.results ?? [])];
+  }
+
+  // Suodatetaan osittain sopivat nimet, valitaan 20 suosituinta
+  const matchingPeople = people
+    .filter((person) =>
+      person.name.toLocaleLowerCase('fi-FI').includes(searchTerm)
+    )
+    .sort((a, b) => b.popularity - a.popularity)
+    .slice(0, 20);
+
+  if (matchingPeople.length === 0) {
     return [];
   }
 
   // 2. Haetaan henkilön elokuvat ja suodatetaan ne, joissa hän on ohjaaja
-  const creditsParams = new URLSearchParams({
-    api_key: apiKey,
-    language: 'fi-FI'
-  });
+  const allMovies = [];
+  const addedMoviesId = new Set();
 
-  const creditsResponse = await fetch(
-    `${TMDB_BASE_URL}/person/${person.id}/movie_credits?${creditsParams}`
-  );
+  for (const person of matchingPeople) {
+    const creditsParams = new URLSearchParams({
+      api_key: apiKey,
+      language: 'fi-FI'
+    });
 
-  if (!creditsResponse.ok) {
-    throw new UpstreamError(`TMDB-pyyntö epäonnistui: ${creditsResponse.status}`);
+    const creditsResponse = await fetch(
+      `${TMDB_BASE_URL}/person/${person.id}/movie_credits?${creditsParams}`
+    );
+
+    if (!creditsResponse.ok) {
+      throw new UpstreamError(`TMDB-pyyntö epäonnistui: ${creditsResponse.status}`);
+    }
+
+    const credits = await creditsResponse.json();
+
+    const movies = (credits.crew ?? [])
+      .filter((movie) => movie.job === 'Director')
+      .filter((movie) => !year || movie.release_date?.startsWith(String(year)))
+      .sort((a, b) => (b.release_date ?? '').localeCompare(a.release_date ?? ''));
+
+    // Lisätään elokuvat tuloksiin
+    for (const movie of movies) {
+      if (!addedMoviesId.has(movie.id)) {
+        addedMoviesId.add(movie.id);
+        allMovies.push(movie);
+      }
+    }
   }
 
-  const credits = await creditsResponse.json();
-
-  const movies = (credits.crew ?? [])
-    .filter((movie) => movie.job === 'Director')
-    .filter((movie) => !year || movie.release_date?.startsWith(String(year)))
-    .sort((a, b) => b.popularity - a.popularity);
-
-  return movies;
+  return allMovies;
 }
+
 
 // Hakee elokuvan lajin (genre-tunnisteen) ja valinnaisen vuoden perusteella
 export async function searchMoviesByGenre(genreName, year) {
