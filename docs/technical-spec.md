@@ -74,6 +74,11 @@ Istuntotaulu `user_sessions` on mukana `schema.sql`-tiedostossa. Lisäksi `conne
 | GET | /api/groups/:id/requests | Ryhmän odottavat liittymispyynnöt, vain ylläpitäjä, muille 404 | kyllä |
 | POST | /api/groups/:id/requests/:userId/approve | Liittymispyynnön hyväksyntä, käyttäjä lisätään jäseneksi, vain ylläpitäjä | kyllä |
 | POST | /api/groups/:id/requests/:userId/reject | Liittymispyynnön hylkäys, vain ylläpitäjä | kyllä |
+| POST | /api/lists | Listan luonti, valinnainen description (enintään 500 merkkiä, muuten 400) | kyllä |
+| GET | /api/lists | Kirjautuneen käyttäjän listat, kuvaus mukana | kyllä |
+| PATCH | /api/lists/:id | Listan kuvauksen muokkaus (description, tyhjä teksti tai null tyhjentää). Listan omistaja tai ryhmän listalla ryhmän jäsen, muille 404 | kyllä |
+| POST | /api/groups/:id/lists | Ryhmän listan luonti, valinnainen description, vain ryhmän jäsen | kyllä |
+| GET | /api/lists/jaettu/:id | Julkinen lista ja sen elokuvat, kuvaus mukana | ei |
 
 ## Tietoturva
 

@@ -79,6 +79,7 @@ erDiagram
     LISTS {
         int id PK
         string name
+        string description "valinnainen, enintään 500 merkkia"
         string type "watchlist, favorites, custom, group"
         int user_id FK "null jos on ryhman lista"
         int group_id FK "null jos on kayttajan lista"

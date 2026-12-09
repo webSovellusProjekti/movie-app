@@ -61,6 +61,7 @@ Table reviews {
 Table lists {
   id serial [pk]
   name varchar(100) [not null]
+  description text [note: 'optional, max 500 characters (CHECK lists_description_length_check)']
   type varchar(20) [not null, default: 'custom', note: 'watchlist, favorites, custom, group']
   user_id integer [ref: > users.id, note: 'null if group list']
   group_id integer [ref: > groups.id, note: 'null if user list']
