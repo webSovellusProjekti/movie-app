@@ -16,6 +16,9 @@ export default function GroupInfo() {
     // Ryhmän listat
     const [groupLists, setGroupLists] = useState([]);
 
+    // Ryhmälistojen elokuvat
+    const [listMovies, setListMovies] = useState({});
+
     // Uuden ryhmälistan nimi
     const [newListName, setNewListName] = useState("");
 
@@ -32,6 +35,30 @@ export default function GroupInfo() {
     const [joinRequests, setJoinRequests] = useState([]);
     const [requestMessage, setRequestMessage] = useState("");
 
+    // Haetaan ryhmän listat ja niiden elokuvat
+    async function fetchGroupLists() {
+        try {
+            const listData = await api(`/groups/${id}/lists`);
+            const lists = listData.lists ?? [];
+
+            setGroupLists(lists);
+
+            // Haetaan jokaisen listan elokuvat
+            const movieResults = await Promise.all(
+                lists.map(async (list) => {
+                    const movieData = await api(`/lists/${list.id}/movies`);
+
+                    return [list.id, movieData.movies ?? []];
+                })
+            );
+
+            setListMovies(Object.fromEntries(movieResults));
+
+        } catch (error) {
+            console.error('Ryhmän listojen haku epäonnistui:', error);
+        }
+    }
+
     useEffect(() => {
  
         async function GroupsInfo(){
@@ -41,13 +68,13 @@ export default function GroupInfo() {
              //Sijoitetaan tieto group tilaan.
              setGroups(data.group);
 
-             // Haetaan ryhmän listat liittymisen jälkeen
-             if (data.group.is_member) {
-                const listData = await api(`/groups/${id}/lists`);
-                setGroupLists(listData.lists ?? []);
-             } else {
+             // Haetaan ryhmän listat ja niiden elokuvat
+            if (data.group.is_member) {
+                await fetchGroupLists();
+            } else {
                 setGroupLists([]);
-             }
+                setListMovies({});
+            }
 
              // Haetaan liittymispyynnöt vain yksityisen ryhmän ylläpitäjälle
             if (
@@ -92,9 +119,8 @@ const CreateGroupList = async (event) => {
             })
         });
 
-        // Haetaan päivitetty lista ryhmän listoista
-        const data = await api(`/groups/${id}/lists`);
-        setGroupLists(data.lists ?? []);
+        // Päivitetään ryhmän listat ja niiden elokuvat
+        await fetchGroupLists();
 
         // Tyhjennetään lomake ja ilmoitus
         setNewListName('');
@@ -171,9 +197,8 @@ const JoinGroup = async () => {
         const data = await api(`/groups/${id}`);
         setGroups(data.group);
 
-        // Haetaan ryhmän listat
-        const listData = await api(`/groups/${id}/lists`);
-        setGroupLists(listData.lists ?? []);
+        // Haetaan ryhmän listat ja niiden elokuvat
+        await fetchGroupLists();
 
     } catch (error) {
     console.error('Ryhmään liittyminen epäonnistui:', error);
@@ -197,133 +222,222 @@ const LeaveGroup = async () => {
     }
 };
    
+
 return (
-    <div>
-        <div className="group-page">
+    <div className="group-page">
 
-        <div className= "group-container">
-        <h3>{groups.name}</h3>
-        <p>
-            {/* Näytetään julkisuus ja jäsenet */}
-            {groups.visibility === 'public' ? 'Julkinen ryhmä' : 'Yksityinen ryhmä'}
-            {' · '}
-            {groups.member_count} jäsentä
-        </p>
-        <label>Kuvaus</label>
-        <p>{groups.description}</p>
+        {/* Ryhmän otsikko ja tiedot */}
+        <section className="group-header">
 
-        {groups.is_member ? (
-            <button onClick={LeaveGroup}>
-                Poistu ryhmästä
-            </button>
-        ) : (
-            <button onClick={JoinGroup}>
-                Liity ryhmään
-            </button>
-        )}
+            <h1>{groups.name}</h1>
 
-        {groups.visibility === 'private' && 
-            groups.members?.some(
-                member => member.id === user?.id && member.role === 'admin'
-            ) && (
-                <>
-                    <button onClick={CreateInviteLink}>
-                        Luo kutsulinkki
-                    </button>
+            {groups.description && (
+                <p className="group-description">
+                    {groups.description}
+                </p>
+            )}
 
-                    {inviteMessage && <p>{inviteMessage}</p>}
+            <div className="group-meta">
+                <span>
+                    {groups.visibility === 'public'
+                        ? 'Julkinen ryhmä'
+                        : 'Yksityinen ryhmä'}
+                </span>
 
-                    {inviteLink && (
-                        <div>
-                            <input
-                                type="text"
-                                value={inviteLink}
-                                readOnly
-                            />
+                <span>·</span>
 
-                            <button onClick={CopyInviteLink}>
-                                Kopioi kutsulinkki
-                            </button>
-                        </div>
-                    )}
-                </>
-        )}
+                <span>{groups.member_count} jäsentä</span>
+            </div>
 
-        <button onClick={() => navigate('/ryhmat')}>
-            Takaisin 
-        </button>
+            {/* Yksityisen ryhmän ylläpitäjän kutsulinkki */}
+            {groups.visibility === 'private' &&
+                groups.members?.some(
+                    member => member.id === user?.id && member.role === 'admin'
+                ) && (
+                    <div className="invite-container">
 
-        </div>
+                        <button onClick={CreateInviteLink}>
+                            Luo kutsulinkki
+                        </button>
 
+                        {inviteMessage && (
+                            <p>{inviteMessage}</p>
+                        )}
+
+                        {inviteLink && (
+                            <div>
+                                <input
+                                    type="text"
+                                    value={inviteLink}
+                                    readOnly
+                                />
+
+                                <button onClick={CopyInviteLink}>
+                                    Kopioi kutsulinkki
+                                </button>
+                            </div>
+                        )}
+
+                    </div>
+                )}
+
+        </section>
+
+
+        {/* Ryhmän listat */}
+        <section className="list-container">
+
+            <div className="group-lists-header">
+                <h3>Ryhmän listat</h3>
+
+                {/* Uuden listan luominen */}
+                {groups.is_member && (
+                    <form onSubmit={CreateGroupList}>
+
+                        <input
+                            type="text"
+                            value={newListName}
+                            onChange={(e) => setNewListName(e.target.value)}
+                            placeholder="Uuden listan nimi"
+                            maxLength={100}
+                        />
+
+                        <button type="submit">
+                            Luo lista
+                        </button>
+
+                    </form>
+                )}
+            </div>
+
+            {listMessage && (
+                <p>{listMessage}</p>
+            )}
+
+            {groups.is_member ? (
+
+                groupLists.length > 0 ? (
+
+                    <div className="group-lists-grid">
+
+                        {groupLists.map(list => (
+
+                            <div key={list.id} className="group-list">
+
+                                <h4>{list.name}</h4>
+
+                                {(listMovies[list.id] ?? []).length === 0 ? (
+
+                                    <p>Listalla ei ole vielä elokuvia.</p>
+
+                                ) : (
+
+                                    <ul className="group-list-movies">
+
+                                        {listMovies[list.id].map(movie => (
+
+                                            <li
+                                                key={movie.id}
+                                                onClick={() => navigate(`/movies/${movie.id}`)}
+                                            >
+                                                {movie.title}
+                                            </li>
+
+                                        ))}
+
+                                    </ul>
+
+                                )}
+
+                            </div>
+
+                        ))}
+
+                    </div>
+
+                ) : (
+
+                    <p>Ryhmällä ei ole vielä listoja.</p>
+
+                )
+
+            ) : (
+
+                <p>Liity ryhmään nähdäksesi sen listat.</p>
+
+            )}
+
+        </section>
+
+         {/* Yksityisen ryhmän liittymispyynnöt */}
         {groups.visibility === 'private' &&
             groups.members?.some(
                 member => member.id === user?.id && member.role === 'admin'
             ) && (
-                <div className="requests-container">
+                <section className="requests-container">
+
                     <h3>Liittymispyynnöt</h3>
 
-                    {requestMessage && <p>{requestMessage}</p>}
+                    {requestMessage && (
+                        <p>{requestMessage}</p>
+                    )}
 
                     {joinRequests.length > 0 ? (
                         joinRequests.map(request => (
                             <div key={request.id} className="join-request">
+
                                 <p>{request.username}</p>
 
                                 <p>
                                     {new Date(request.created_at).toLocaleString('fi-FI')}
                                 </p>
 
-                                <button onClick={() => DecideJoinRequest(request.id, true)}>
+                                <button
+                                    onClick={() => DecideJoinRequest(request.id, true)}
+                                >
                                     Hyväksy
                                 </button>
 
-                                <button onClick={() => DecideJoinRequest(request.id, false)}>
+                                <button
+                                    onClick={() => DecideJoinRequest(request.id, false)}
+                                >
                                     Hylkää
                                 </button>
+
                             </div>
                         ))
                     ) : (
                         <p>Ei odottavia liittymispyyntöjä.</p>
                     )}
-                </div>
+
+                </section>
             )}
 
-        <div className= "list-container">
-            <h3>Ryhmän listat</h3>
 
-            {groups.is_member && (
-                <form onSubmit={CreateGroupList}>
-                    <input
-                        type="text"
-                        value={newListName}
-                        onChange={(e) => setNewListName(e.target.value)}
-                        placeholder="Uuden listan nimi"
-                        maxLength={100}
-                    />
+        {/* Sivun alareunan painikkeet */}
+        <div className="group-page-actions">
 
-                    <button type="submit">Luo lista</button>
-                </form>
-            )}
-
-            {listMessage && <p>{listMessage}</p>}
+            <button onClick={() => navigate('/ryhmat')}>
+                Takaisin ryhmiin
+            </button>
 
             {groups.is_member ? (
-                groupLists.length > 0 ? (
-                    groupLists.map((list) => (
-                        <div key ={list.id} className = "group-list">
-                            <h4>{list.name}</h4>
-                        </div>
-                    ))
-                ) : (
-                    <p>Ryhmällä ei ole vielä listoja.</p>
-                )
+
+                <button onClick={LeaveGroup}>
+                    Poistu ryhmästä
+                </button>
+
             ) : (
-                <p>Liity ryhmään nähdäksesi sen listat.</p>
+
+                <button onClick={JoinGroup}>
+                    Liity ryhmään
+                </button>
+
             )}
 
         </div>
-        </div>   
 
     </div>
-  )
+)
+
 }
