@@ -62,7 +62,8 @@ return (
                         
                         <optgroup label="Käyttäjän listat">
                         {userLists.map((list) => (
-                            <option key={list.id} value={list.id}>
+                            <option key={`user-${list.id}`}
+                                value={list.id}>
                                {list.name}
                             </option>
                         ))}
@@ -82,11 +83,12 @@ return (
                         <option value="" disabled>Ryhmien listat</option>
                         
                         <optgroup label="Ryhmien listat">
-                            {groupLists.map((list) => (
-                                <option key={list.id} value={list.id}>
-                                    {list.group_name} - {list.name}
-                                </option>
-                            ))}
+                        {groupLists.map((list) => (
+                            <option key={`group-${list.id}`} 
+                                value={list.id}>
+                                {list.group_name} - {list.name}
+                            </option>
+                        ))}
                         </optgroup>
                     </select>
                 </>

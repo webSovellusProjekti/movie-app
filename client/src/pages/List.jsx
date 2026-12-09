@@ -9,6 +9,9 @@ import './List.css'
 export default function MyList() {
     //Tilamuuttuja listahakuun
     const [lists, setLists] = useState([]);
+
+    //Haetaan tietoja
+    const [searchTerm, setSearchTerm] = useState('');
     
     //Listojen elokuvat
     const [listMovies, setListMovies] = useState({})
@@ -46,47 +49,78 @@ export default function MyList() {
         fetchLists()
     }, [])
 
+    //Suodatetaan listat hakusanan perusteella
+    function handleSearch(event) {
+        event.preventDefault()
 
-async function deleteList(id){
-    //Varmistusviesti listan poistamisesta
-    const confirmed = window.confirm(
-        'Haluatko varmasti poistaa tämän listan?'
-    );
-
-    if (!confirmed) {
-        return;
+        const results = lists.filter((list) =>
+            list.name.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+        
+        setLists(results)
     }
 
-    try {
-        await api(`/lists/${id}`, {
+    async function deleteList(id){
+        //Varmistusviesti listan poistamisesta
+        const confirmed = window.confirm(
+            'Haluatko varmasti poistaa tämän listan?'
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            await api(`/lists/${id}`, {
             method:'DELETE'
-        });
+            });
            
-    // Päivitetään näkymä ilman sivun uudelleenlatausta
-    setLists(lists.filter(list => list.id !== id));
+            // Päivitetään näkymä ilman sivun uudelleenlatausta
+            setLists(lists.filter(list => list.id !== id));
 
-    } catch (error) {
-        console.error('Listan poistaminen onnistui', error);
-        alert(error.message)
+        } catch (error) {
+            console.error('Listan poistaminen onnistui', error);
+            alert(error.message)
+        }
     }
-}
 
-// Listan jakolinkin kopiointi
-const shareList = async (listId) => {
-    // Muodostetaan linkki, johon lisätään listan ID
-    const link= `${window.location.origin}/jaettu/${listId}`;
+    // Listan jakolinkin kopiointi
+    const shareList = async (listId) => {
+        // Muodostetaan linkki, johon lisätään listan ID
+        const link= `${window.location.origin}/jaettu/${listId}`;
 
-    // Kopioidaan muodostettu linkki leikepöydälle
-    try {
-        await navigator.clipboard.writeText(link);
-        alert('Jakolinkki kopioitu!');
-    } catch (error) {
-        alert('Jakolinkin kopiointi epäonnistui.');
-    }
-};
+        // Kopioidaan muodostettu linkki leikepöydälle
+        try {
+            await navigator.clipboard.writeText(link);
+            alert('Jakolinkki kopioitu!');
+        } catch (error) {
+            alert('Jakolinkin kopiointi epäonnistui.');
+        }
+    };
 
 return (
-    <div className="lists-container">  
+    <div className="lists-container"> 
+
+        <div>
+    
+            {/* enter painikkeen toimivuus */}
+            <form onSubmit={(e) => {
+                e.preventDefault();
+                handleSearch(e);
+            }}>
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Hae listoja"
+
+                    value={searchTerm}
+                    // Tallennetaan hakusana searchTerm tilaan
+                    onChange={(e) => setSearchTerm(e.target.value)}/> 
+
+                    <button type="submit">Hae</button>
+            </form>
+
+        </div>
 
         <div className= "list-columns">
 
