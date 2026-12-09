@@ -49,6 +49,9 @@ export default function Home() {
 
   // Onnistuneesta elokuvan lisäämisestä listalle
   const [successMovieId, setSuccessMovieId] = useState(null);
+  
+  // Onko elokuva jo listalla
+  const [alreadyAddedMovieId, setAlreadyAddedMovieId] = useState(null);
 
   //Haetaan elokuvien tiedot Backendin kautta
   async function fetchMovies() {
@@ -200,6 +203,10 @@ export default function Home() {
 
     // Tallennetaan elokuva valittuun listaan
     async function saveMovieToList(movie, listId) {
+      // Tyhjennetään vanhat ilmoitukset
+      setSuccessMovieId(null);
+      setAlreadyAddedMovieId(null);
+
       try {
         await api(`/lists/${listId}/movies`, {
           method: 'POST',
@@ -212,10 +219,14 @@ export default function Home() {
       });
 
       setSuccessMovieId(movie.id);
-      console.log('Elokuvan lisäys onnistui!');
 
       } catch (error) {
-        console.error('Elokuvan lisääminen listalle epäonnistui:', error);
+        if (error.message === 'Elokuva on lisätty listalle.') {
+          // Elokuva löytyy jo listalta
+          setAlreadyAddedMovieId(movie.id);
+        } else {
+          console.error('Elokuvan lisääminen listalle epäonnistui:', error);
+        }
       }
   }
 
@@ -281,6 +292,7 @@ return (
                 userLists={userLists}
                 groupLists={groupLists}
                 success={successMovieId === movie.id}
+                alreadyAdded={alreadyAddedMovieId === movie.id}
                 />
               ))}
             </div>
