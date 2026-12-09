@@ -2,7 +2,7 @@
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
 
 import { createList, getUserLists, movieAddition, getListMovies, deleteList, getPublicList, getGroupLists } from '../services/listService.js';
-import { getGroupForUser, listGroupsForUser } from '../services/groupService.js';
+import { getGroupForUser } from '../services/groupService.js';
 
 const VISIBILITIES = ['public', 'private'];
 
@@ -102,43 +102,54 @@ export async function createGroupList(req, res) {
 
  // Haetaan ryhmän listat
 export async function getGroupListsController(req, res) {
-    const userId = req.session.user.id;
+  const groupId = Number(req.params.id);  
+  const userId = req.session.user.id;
 
-    try {
-        // Haetaan käyttäjän ryhmät
-        const groups = await listGroupsForUser(userId);
+  // Tarkistetaan ryhmän id
+  if (!Number.isInteger(groupId) || groupId <= 0) {
+    return res.status(400).json({
+      error: 'Virheellinen ryhmän tunniste.'
+    })
+  }
 
-        // Otetaan mukaan vain ryhmät, joiden jäsen käyttäjä on
-        const memberGroups = groups.filter(group => group.is_member);
-
-        // Haetaan jokaisen ryhmän listat
-        const groupLists = await Promise.all(
-            memberGroups.map(async (group) => {
-                const lists = await getGroupLists({
-                    groupId: group.id,
-                    userId
-                });
-
-                // Lisätään ryhmän nimi jokaiselle listalle
-                return lists.map(list => ({
-                    ...list,
-                    group_name: group.name
-                }));
-            })
-        );
-
-        // Yhdistetään kaikkien ryhmien listat yhdeksi taulukoksi
-        const lists = groupLists.flat();
-
-        return res.status(200).json({ lists });
-
-    } catch (error) {
-        console.error('Ryhmän listojen haku epäonnistui:', error);
-
-        return res.status(500).json({
-            error: 'Ryhmän listojen hakeminen epäonnistui.'
+  try {
+    // Haetaan käyttäjän ryhmät
+    const group = await getGroupForUser(groupId, userId);
+    if (!group) {
+        return res.status(404).json({
+            error: 'Ryhmää ei löydy.'
         });
     }
+
+    if (!group.is_member) {
+        return res.status(403).json({
+            error: 'Vain ryhmän jäsenet voivat nähdä ryhmän listat.'
+        });
+    }
+
+    // Haetaan vain kyseisen ryhmän listat
+    const lists = await getGroupLists({
+        groupId,
+        userId
+    });
+
+    // Lisätään ryhmän nimi listoihin
+    const groupLists = lists.map(list => ({
+        ...list,
+        group_name: group.name
+    }));
+
+    return res.status(200).json({
+        lists: groupLists
+    });
+
+  } catch (error) {
+      console.error('Ryhmän listojen haku epäonnistui:', error);
+
+      return res.status(500).json({
+          error: 'Ryhmän listojen hakeminen epäonnistui.'
+      });
+  }
 }
 
 
