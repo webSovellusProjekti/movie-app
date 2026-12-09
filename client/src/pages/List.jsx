@@ -3,8 +3,6 @@ import { useState, useEffect } from 'react'
 import { api } from '../services/api' //api-funktion käyttämiseen
 import { useAuth } from '../context/AuthProvider' //Kirjautumissivun tarkistukseen
 import NewList from '../components/NewList'
-
-import MovieCard from '../components/MovieCard'
 import { useNavigate } from 'react-router-dom'
 import './List.css'
 
@@ -21,30 +19,30 @@ export default function MyList() {
     const { user } = useAuth();
 
     // Haetaan listat ja niiden elokuvat
-    useEffect(() => {
-        async function fetchLists() {
-            try {
-                const data = await api('/lists')
-                const userLists = data.lists ?? []
+    async function fetchLists() {
+        try {
+            const data = await api('/lists')
+            const userLists = data.lists ?? []
 
-                setLists(userLists)
+            setLists(userLists)
 
-                // Haetaan jokaisen listan elokuvat
-                const movieResults = await Promise.all(
-                    userLists.map(async (list) => {
-                        const movieData = await api(`/lists/${list.id}/movies`);
+            // Haetaan jokaisen listan elokuvat
+            const movieResults = await Promise.all(
+            userLists.map(async (list) => {
+                const movieData = await api(`/lists/${list.id}/movies`);
 
-                        return [list.id, movieData.movies ?? []]
-                    })
-                )
+                return [list.id, movieData.movies ?? []]
+                })
+            )
 
-                setListMovies(Object.fromEntries(movieResults))
+            setListMovies(Object.fromEntries(movieResults))
 
-            } catch (error) {
-                console.error('Listojen haku epäonnistui:', error)
-            }
+        } catch (error) {
+            console.error('Listojen haku epäonnistui:', error)
         }
+    }
 
+    useEffect(() => {
         fetchLists()
     }, [])
 
@@ -87,13 +85,12 @@ const shareList = async (listId) => {
     }
 };
 
-
 return (
     <div className="lists-container">  
 
         <div className= "list-columns">
 
-            {/* Julkiset lista */}
+            {/* Julkiset listat */}
             <div className="list-section">
                 <h3>Julkiset listat</h3>
 
@@ -186,7 +183,7 @@ return (
             </div>
 
     </div>
-        <NewList/>
+        <NewList onListCreated={fetchLists}/>
     </div> 
   )
 }
