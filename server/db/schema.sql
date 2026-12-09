@@ -210,6 +210,11 @@ CREATE TABLE IF NOT EXISTS public.group_join_requests (
     CONSTRAINT group_join_requests_user_id_fk FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE CASCADE
 );
 
+-- Listan kuvaus: valinnainen, enintään 500 merkkiä
+ALTER TABLE public.lists ADD COLUMN IF NOT EXISTS description text NULL;
+ALTER TABLE public.lists DROP CONSTRAINT IF EXISTS lists_description_length_check;
+ALTER TABLE public.lists ADD CONSTRAINT lists_description_length_check CHECK (description IS NULL OR char_length(description) <= 500);
+
 -- Ryhmän arvostelut: group_id tyhjä tarkoittaa julkista arvostelua
 ALTER TABLE public.reviews ADD COLUMN IF NOT EXISTS group_id int4 NULL REFERENCES public."groups"(id) ON DELETE CASCADE;
 

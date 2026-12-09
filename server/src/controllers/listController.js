@@ -1,10 +1,40 @@
 // Vastaanottaa listoihin liittyvät HTTP-pyynnöt
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
 
-import { createList, getUserLists, movieAddition, getListMovies, deleteList, getPublicList, getGroupLists } from '../services/listService.js';
+import {
+  createList,
+  getUserLists,
+  movieAddition,
+  getListMovies,
+  deleteList,
+  getPublicList,
+  getGroupLists,
+  updateList
+} from '../services/listService.js';
 import { getGroupForUser } from '../services/groupService.js';
 
 const VISIBILITIES = ['public', 'private'];
+
+const DESCRIPTION_MAX = 500;
+
+// Tarkistaa kuvauksen: puuttuva tai tyhjä tallennetaan tyhjänä, muuten enintään 500 merkkiä
+function parseDescription(value) {
+  if (value === undefined || value === null) {
+    return { value: null };
+  }
+
+  if (typeof value !== 'string') {
+    return { error: 'Kuvauksen pitää olla teksti.' };
+  }
+
+  const trimmed = value.trim();
+
+  if (trimmed.length > DESCRIPTION_MAX) {
+    return { error: `Kuvaus saa olla enintään ${DESCRIPTION_MAX} merkkiä.` };
+  }
+
+  return { value: trimmed === '' ? null : trimmed };
+}
 
 // Listan luonti
 export async function create(req, res) {
@@ -31,8 +61,16 @@ export async function create(req, res) {
     });
   }
 
+  // Kuvaus on valinnainen
+  const parsed = parseDescription(description);
+
+  if (parsed.error) {
+    return res.status(400).json({ error: parsed.error });
+  }
+
   const list = await createList({
     name: name.trim(),
+    description: parsed.value,
     type: 'custom',
     visibility,
     userId: req.session.user.id
@@ -44,7 +82,7 @@ export async function create(req, res) {
  // Luo uuden listan ryhmälle
 export async function createGroupList(req, res) {
     const groupId = Number(req.params.id);
-    const { name } = req.body;
+    const { name, description } = req.body;
     const userId = req.session.user.id;
 
     // Tarkistetaan ryhmän tunniste
@@ -60,6 +98,13 @@ export async function createGroupList(req, res) {
             error: 'Listan nimi on virheellinen.'
         });
     }
+
+  // Kuvaus on valinnainen
+  const parsed = parseDescription(description);
+
+  if (parsed.error) {
+    return res.status(400).json({ error: parsed.error });
+  }
 
     try {
         // Haetaan ryhmän tiedot ja tarkistetaan jäsenyys
@@ -80,6 +125,7 @@ export async function createGroupList(req, res) {
         // Luodaan ryhmälle uusi lista
         const newList = await createList({
             name: name.trim(),
+            description: parsed.value,
             type: 'group',
             visibility: 'group',
             groupId
@@ -249,6 +295,40 @@ export async function remove(req, res) {
   }
 
   return res.status(200).json({ message: 'Lista poistettu.' });
+}
+
+// Listan kuvauksen muokkaus. Tyhjä teksti tai null tyhjentää kuvauksen.
+export async function update(req, res) {
+  const { id } = req.params;
+
+  if (!/^\d+$/.test(id)) {
+    return res.status(404).json({ error: 'Listaa ei löytynyt.' });
+  }
+
+  if (req.body?.description === undefined) {
+    return res.status(400).json({ error: 'Kuvaus puuttuu.' });
+  }
+
+  const parsed = parseDescription(req.body.description);
+
+  if (parsed.error) {
+    return res.status(400).json({ error: parsed.error });
+  }
+
+  const result = await updateList({
+    listId: Number(id),
+    userId: req.session.user.id,
+    description: parsed.value
+  });
+
+  if (result.notFound) {
+    return res.status(404).json({ error: 'Listaa ei löytynyt.' });
+  }
+
+  return res.status(200).json({
+    message: 'Listan kuvaus päivitettiin.',
+    list: result.list
+  });
 }
 
 // Jaetun listan hakeminen
