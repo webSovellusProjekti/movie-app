@@ -2,7 +2,7 @@
 // Tietokantavirheet välittyvät keskitetylle virheenkäsittelijälle (app.js)
 
 import { createList, getUserLists, movieAddition, getListMovies, deleteList, getPublicList, getGroupLists } from '../services/listService.js';
-import { getGroupForUser } from '../services/groupService.js';
+import { getGroupForUser, listGroupsForUser } from '../services/groupService.js';
 
 const VISIBILITIES = ['public', 'private'];
 
