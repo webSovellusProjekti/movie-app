@@ -46,11 +46,6 @@ export default function Navbar() {
   return (
     <nav className="navbar navbar-expand-lg bg-body-tertiary">
       <div className="container-fluid">
-        
-        {/* Linkki etusivulle, aina näkyvissä */}
-        <Link className="nav-link" to="/">
-          Elokuvat
-        </Link>
 
         <button 
           className="navbar-toggler" 
@@ -65,23 +60,33 @@ export default function Navbar() {
         </button>
 
         <div className="collapse navbar-collapse" id="navbarSupportedContent">
-          <ul className="navbar-nav navbar-auth mb-2 mb-lg-0">
+          <ul className="navbar-nav navbar-center">
+            <li className='nav-item'>
+              <Link className='nav-link' to="/">
+                Elokuvat
+              </Link>
+            </li>
 
-            {user ? (
+            {user && (
               <>
-              {/* Näytetään kirjautuneelle käyttäjälle */}
-              <li className="nav-item">
-                <Link className="nav-link" to ="/ryhmat">
-                Ryhmät
-                </Link>
-              </li>
+                {/* Näytetään kirjautuneelle käyttäjälle */}
+                <li className="nav-item">
+                  <Link className="nav-link" to ="/ryhmat">
+                  Ryhmät
+                  </Link>
+                </li>
 
-              <li className="nav-item">
-                <Link className="nav-link" to ="/listat">
-                Listat
-                </Link>
-              </li>
-              
+                <li className="nav-item">
+                  <Link className="nav-link" to ="/listat">
+                  Listat
+                  </Link>
+                </li>
+              </>
+            )}
+          </ul>
+
+          <ul className='navbar-nav navbar-right'>
+            {user ? (
               <li className = "nav-item dropdown">
                 <button
                   className="nav-link dropdown-toggle"
@@ -94,7 +99,6 @@ export default function Navbar() {
 
                 {menuOpen && (
                   <ul className = "dropdown-menu show">
-
                     <li>
                       <button
                         className="dropdown-item"
@@ -112,21 +116,15 @@ export default function Navbar() {
                         Poista käyttäjätili
                       </button>
                     </li>
-
                   </ul>
                 )}
-
               </li>
-              </>
             ) : (
-              // Näytetään kirjautumattomalle käyttäjälle
-              <>
-                <li className="nav-item">
-                  <Link className="nav-link" to="/Kirjautuminen">
-                    Kirjaudu
-                  </Link>
-                </li>
-              </>
+              <li className="nav-item">
+                <Link className="nav-link" to="/Kirjautuminen">
+                  Kirjaudu
+                </Link>
+              </li>
             )}
 
           </ul>
