@@ -5,8 +5,9 @@ import MovieCard from '../components/MovieCard'
 import { useNavigate } from 'react-router-dom'
 
 
-// Jaetun listan näyttäminen
-export default function SharedList() {
+  // Jaetun listan näyttäminen
+  export default function SharedList() {
+
   // Haetaan listan ID osoitteesta
   const { id } = useParams();
 
@@ -19,48 +20,50 @@ export default function SharedList() {
 
   // Haetaan jaetun listan tiedot backendistä
   useEffect(() => {
-    const fetchSharedList = async () => {
-      try {
-        const data = await api(`/lists/jaettu/${id}`);
+  const fetchSharedList = async () => {
+    try {
+      const data = await api(`/lists/jaettu/${id}`);
 
-        setList(data.list);
-        setMovies(data.movies);
+      setList(data.list);
+      setMovies(data.movies);
 
-      } catch (error) {
-        console.error('Jaetun listan haku epäonnistui:', error);
-        setError('Jaetun listan hakeminen epäonnistui.');
-      }
-    };
+    } catch (error) {
+      console.error('Jaetun listan haku epäonnistui:', error);
+      setError('Jaetun listan hakeminen epäonnistui.');
+    }
+  };
 
-    fetchSharedList();
+  fetchSharedList();
   }, [id]);
 
   // Näytetään virheilmoitus
   if (error) {
-    return <p>{error}</p>;
+  return <p>{error}</p>;
   }
 
   // Odotetaan listan latautumista
   if (!list) {
-    return <p>Ladataan listaa...</p>;
+  return <p>Ladataan listaa...</p>;
   }
 
   return (
-    <div>
+    <div className="lists-container"> 
+      <div className="oneList-container"> 
+
       <h2>{list.name}</h2>
 
-      <h3>Listan elokuvat</h3>
+      <h6>Listan elokuvat</h6>
 
       <div>
         {movies.map((movie) => (
           <div 
-            key={movie.id}
-            onClick={() => navigate(`/movies/${movie.id}`)}>
-            <p>{movie.title}</p>
+          key={movie.id}
+          onClick={() => navigate(`/movies/${movie.id}`)}>
+          <p>{movie.title}</p>
           </div>
         ))}
       </div>
     </div>
+  </div>
   );
 }
-

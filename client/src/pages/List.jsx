@@ -36,6 +36,7 @@ export default function MyList() {
             // Haetaan jokaisen listan elokuvat
             const movieResults = await Promise.all(
             userLists.map(async (list) => {
+                
                 const movieData = await api(`/lists/${list.id}/movies`);
 
                 return [list.id, movieData.movies ?? []]
@@ -228,7 +229,7 @@ return (
                                     key={movie.id}
                                     onClick={() => navigate(`/movies/${movie.id}`)}>
                                     {movie.title}
-                                    
+
                                     <button onClick={(e) => {
                                         e.stopPropagation();
                                         removeMovieFromList(list.id, movie.id);
