@@ -9,7 +9,8 @@ import {
   deleteList,
   getList,
   getGroupLists,
-  updateList
+  updateList,
+  movieDelete
 } from '../services/listService.js';
 import { getGroupForUser } from '../services/groupService.js';
 
@@ -356,4 +357,44 @@ export async function sharedList(req, res) {
     list: result.list,
     movies: result.movies
   });
+}
+
+// Elokuvan poistaminen listalta
+export async function removeMovie(req, res) {
+    const { id, movieId } = req.params;
+
+    // Tarkistetaan tunnisteet
+    if (!/^\d+$/.test(id) || !/^\d+$/.test(movieId)) {
+        return res.status(400).json({
+            error: 'Virheellinen tunniste.'
+        });
+    }
+
+    const result = await movieDelete({
+        listId: Number(id),
+        movieId: Number(movieId),
+        userId: req.session?.user?.id ?? null
+    });
+
+    if (result.notFound) {
+        return res.status(404).json({
+            error: 'Listaa ei löytynyt.'
+        });
+    }
+
+    if (result.forbidden) {
+        return res.status(403).json({
+            error: 'Sinulla ei ole oikeutta poistaa elokuvia tältä listalta.'
+        });
+    }
+
+    if (result.movieNotFound) {
+        return res.status(404).json({
+            error: 'Elokuvaa ei löytynyt listalta.'
+        });
+    }
+
+    return res.status(200).json({
+        message: 'Elokuva poistettiin listalta.'
+    });
 }

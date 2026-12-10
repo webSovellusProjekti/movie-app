@@ -245,3 +245,51 @@ export async function getList(listId) {
     movies: movies.movies
   };
 }
+
+// Elokuvan poistaminen listalta
+export async function movieDelete({ listId, movieId, userId = null }) {
+
+    // Haetaan listan tiedot
+    const listResult = await pool.query(
+        `SELECT id, visibility, user_id
+         FROM lists
+         WHERE id = $1`,
+        [listId]
+    );
+
+    if (listResult.rows.length === 0) {
+        return { notFound: true };
+    }
+
+    const list = listResult.rows[0];
+
+    // Yksityiseltä listalta saa poistaa vain omistaja
+    if (
+        list.visibility === 'private' &&
+        String(list.user_id) !== String(userId)
+    ) {
+        return { forbidden: true };
+    }
+
+    // Ryhmän listoja ei käsitellä tässä toiminnossa
+    if (list.visibility !== 'public' && list.visibility !== 'private') {
+        return { forbidden: true };
+    }
+
+    // Poistetaan elokuva listalta TMDB-tunnisteen perusteella
+    const result = await pool.query(
+        `DELETE FROM list_items
+         USING movies
+         WHERE list_items.list_id = $1
+         AND list_items.movie_id = movies.id
+         AND movies.tmdb_id = $2
+         RETURNING list_items.movie_id`,
+        [listId, movieId]
+    );
+
+    if (result.rows.length === 0) {
+        return { movieNotFound: true };
+    }
+
+    return { deleted: true };
+}

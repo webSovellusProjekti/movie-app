@@ -9,6 +9,7 @@ import {
   update,
   sharedList,
   getGroupListsController,
+  removeMovie
 } from '../controllers/listController.js';
 
 const router = express.Router();
@@ -23,6 +24,9 @@ router.post('/:id/movies', requireAuth, addition);
 
 // Listan elokuvien haku
 router.get('/:id/movies', requireAuth, movies)
+
+//Listan elokuvien poistaminen
+router.delete('/:id/movies/:movieId', removeMovie)
 
 //Listan poistaminen
 router.delete('/:id', requireAuth, remove)
