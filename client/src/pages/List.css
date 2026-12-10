@@ -2,17 +2,26 @@
 .lists-container {
     text-align: center;
     width: 100%;
-    max-width: 1200px;
-    margin: 2rem auto;
+    max-width: 75rem;
+    margin: 2rem auto 3rem;
 }
 /* Julkiset ja yksityiset vierekkäin */
 .list-columns {
-    text-align: center;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem;
-    align-items: start;
+    margin: var(--spacing-medium);
 }
+
+.list-column {
+    min-width: 0;
+    text-align: center;
+}
+
+.list-column h3 {
+    margin-bottom: var(--spacing-medium);
+}
+
 /* Julkisten ja yksityisten listojen omat laatikot */
 .list-section {
     border: 1px solid white;
@@ -24,24 +33,84 @@
 
 /* Yksittäinen lista */
 .oneList-container {
+    width: 100%;
+    box-sizing: border-box;
     background-color: var(--color-white);
     border: var(--card-border);
     border-radius: var(--card-radius);
-    gap: 5rem;
-    margin: 2rem;
+    margin-bottom: var(--spacing-medium);
     padding: 1.5rem;
+    overflow-wrap: anywhere;
 }
 
 .buttons {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--spacing-small);
+}
+
+.lists-tabs {
+    display: none;
+}
+
+.no-results {
+    text-align: center;
+    margin: 3rem 0;
+    font-size: large;
+}
+
+.list-movie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-medium);
+    margin-bottom: var(--spacing-small);
+    text-align: left;
+}
+
+.list-movie span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.remove-movie-button {
+    width: auto;
+    flex-shrink: 0;
+    padding: 0.3rem 0.7rem;
+    font-size: var(--font-size-small);
 }
 
 /* RESPONSIVE */
-@media (max-width: 600px) {
-    .movies-container {
-        margin: 2rem 1rem;
-        gap: 2rem;
+@media (max-width: 48rem) {
+    .lists-tabs {
+        display: flex;
+        gap: var(--spacing-small);
+        margin: var(--spacing-medium);
+    }
+
+    .lists-tabs button {
+        flex: 1;
+    }
+
+    .lists-tabs button.active {
+        background-color: var(--color-gray-dark);
+        color: var(--color-white);
+    }
+
+    .list-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .list-column {
+        display: none;
+    }
+
+    .list-column.tab-active {
+        display: block;
+    }
+
+    .oneList-container {
+        margin-bottom: var(--spacing-medium);
     }
 }
