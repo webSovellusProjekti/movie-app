@@ -103,11 +103,25 @@ export default function MyList() {
     }
 
     //Elokuvan poistaminen listalta
-    async function removeMovieFromList(listId, movieId) {
+    async function removeMovieList(listId, movieId) {
         try {
             await api(`/lists/${listId}/movies/${movieId}`, {
                 method: 'DELETE'
             });
+
+            // Haetaan listan nykyiset elokuvat
+            const currentMovies = listMovies[listId] || [];
+
+            //Päivitetään näkymä poiston jälkeen
+            const updatedMovies = listMovies[listId].filter(
+            movie => movie.id !== movieId
+            );
+
+            setListMovies({
+                ...listMovies,
+                [listId]: updatedMovies
+            });
+
         } catch (error) {
             console.error('Elokuvan poistaminen listalta epäonnistui:', error);
             alert(error.message);
@@ -202,10 +216,12 @@ return (
                                         {movie.title}
                                     </span>
 
-                                    <button className='remove-movie-button'
-                                        onClick={(e) => {
-                                        e.stopPropagation();
-                                        removeMovieFromList(list.id, movie.id);
+                                    <button 
+                                        type="button"
+                                        onClick={(movies) => {
+                                        movies.preventDefault();
+                                        movies.stopPropagation();
+                                        removeMovieList(list.id, movie.id);
                                     }}>
                                         Poista
                                     </button>
@@ -262,9 +278,12 @@ return (
                                     onClick={() => navigate(`/movies/${movie.id}`)}>
                                     {movie.title}
 
-                                    <button onClick={(e) => {
-                                        e.stopPropagation();
-                                        removeMovieFromList(list.id, movie.id);
+                                    <button 
+                                        type="button"
+                                        onClick={(movies) => {
+                                        movies.preventDefault();
+                                        movies.stopPropagation();
+                                        removeMovieList(list.id, movie.id);
                                     }}>
                                         Poista
                                     </button>
