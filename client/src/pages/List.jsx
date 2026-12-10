@@ -64,7 +64,7 @@ export default function MyList() {
             list.name.toLowerCase().includes(searchTerm.toLowerCase())
         )
         
-        setLists(results)
+        setFilteredLists(results)
     }
 
     //Aakkosjärjestykseen
@@ -93,7 +93,8 @@ export default function MyList() {
             });
            
             // Päivitetään näkymä ilman sivun uudelleenlatausta
-            setLists(lists.filter(list => list.id !== id));
+            setLists(prev => prev.filter(list => list.id !== id));
+            setFilteredLists(prev => prev.filter(list => list.id !== id));
 
         } catch (error) {
             console.error('Listan poistaminen onnistui', error);
@@ -164,19 +165,36 @@ return (
             </form>
         </div>
 
+        {/* Mobiilin välilehdet */}
+        <div className="lists-tabs">
+            <button
+                type="button"
+                className={activeTab === 'public' ? 'active' : ''}
+                onClick={() => setActiveTab('public')}
+            >
+                Julkiset ({publicLists.length})
+            </button>
+
+            <button
+                type="button"
+                className={activeTab === 'private' ? 'active' : ''}
+                onClick={() => setActiveTab('private')}
+            >
+                Yksityiset ({privateLists.length})
+            </button>
+        </div>
+
         <div className= "list-columns">
 
             {/* Julkiset listat */}
-            <div className={`list-columns public-column ${activeTab === 'public' ? 'tab-active' : ''}`}>
+            <div className={`list-column public-column ${activeTab === 'public' ? 'tab-active' : ''}`}>
                 <h3>Julkiset listat</h3>
 
             {publicLists.length === 0 ? (
                 <p className="no-results">Ei julkisia listoja.</p>
             ) : (
                 publicLists.map((list)=> (
-                    <div 
-                    onClick={() => navigate(`/jaettu/${list.id}`)}
-                    key={list.id} className="oneList-container">
+                    <div key={list.id} className="oneList-container">
 
                     <h3>{list.name}</h3>
                     
@@ -193,10 +211,10 @@ return (
                             <p>Listalla ei ole vielä elokuvia.</p>
                         ) : (
                             listMovies[list.id].map(movie => (
-                                <p
-                                    key={movie.id}
-                                    onClick={() => navigate(`/movies/${movie.id}`)}>
-                                    {movie.title}
+                                <div className="list-movie" key={movie.id}>
+                                    <span onClick={() => navigate(`/movies/${movie.id}`)}>
+                                        {movie.title}
+                                    </span>
 
                                     <button 
                                         type="button"
@@ -207,13 +225,16 @@ return (
                                     }}>
                                         Poista
                                     </button>
-                                </p>
+                                </div>
                             ))
                         )}
                     </div>
 
                     <div className='buttons'>
-                        <button onClick={() => shareList(list.id)}>
+                        <button onClick={(e) => 
+                            {e.stopPropagation();
+                            shareList(list.id)
+                        }}>
                             Jaa lista
                         </button>
                         
@@ -228,7 +249,7 @@ return (
     
 
     {/* Yksityiset listat */}
-    <div className={`list-columns private-column ${activeTab === 'private' ? 'tab-active' : ''}`}>
+    <div className={`list-column private-column ${activeTab === 'private' ? 'tab-active' : ''}`}>
         <h3>Yksityiset listat</h3>
 
         

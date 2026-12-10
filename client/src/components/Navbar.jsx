@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthProvider'
 import './Navbar.css'
 
@@ -11,6 +11,16 @@ export default function Navbar() {
 
   // Hallitaan dropdown-valikon näkyvyyttä
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const location = useLocation();
+
+  const [navbarOpen, setNavbarOpen] = useState(false);
+
+  // Suljetaan molemmat valikot sivun vaihtuessa
+  useEffect(() => {
+      setMenuOpen(false);
+      setNavbarOpen(false);
+  }, [location.pathname]);
 
   // Käyttäjän uloskirjautuminen
   const handleLogout = async () => {
@@ -50,16 +60,14 @@ export default function Navbar() {
         <button 
           className="navbar-toggler" 
           type="button" 
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarSupportedContent" 
-          aria-controls="navbarSupportedContent"
-          aria-expanded="false" 
+          onClick={() => setNavbarOpen(!navbarOpen)}
+          aria-expanded={navbarOpen} 
           aria-label="Toggle navigation"
         >
           <span className="navbar-toggler-icon"></span>
         </button>
 
-        <div className="collapse navbar-collapse" id="navbarSupportedContent">
+        <div className={`collapse navbar-collapse ${navbarOpen ? 'show' : ''}`} id="navbarSupportedContent">
           <ul className="navbar-nav navbar-center">
             <li className='nav-item'>
               <Link className='nav-link' to="/">
