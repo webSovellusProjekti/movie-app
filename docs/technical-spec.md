@@ -60,8 +60,8 @@ Istuntotaulu `user_sessions` on mukana `schema.sql`-tiedostossa. Lisäksi `conne
 | GET | /api/movies/genres | Elokuvalajit (TMDB) | ei |
 | GET | /api/movies/:id | Elokuvan tiedot ja näyttelijät (TMDB) | ei |
 | POST | /api/reviews/:id | Arvostelun julkaisu elokuvalle. Rungon valinnainen groupId tekee siitä ryhmän arvostelun (vain jäsen, muuten 404) | kyllä |
-| GET | /api/reviews/:id | Elokuvan julkiset arvostelut | ei |
-| GET | /api/reviews/:id?groupId=N | Elokuvan arvostelut ryhmälle N (vain jäsen, muuten 404) | kyllä |
+| GET | /api/reviews/:id | Elokuvan julkiset arvostelut, vastaus { reviews: [...] } | ei |
+| GET | /api/reviews/:id?groupId=N | Elokuvan arvostelut ryhmälle N (vain jäsen, muuten 404), vastaus { reviews: [...] } | kyllä |
 | PUT | /api/reviews/:id | Oman arvostelun muokkaus | kyllä |
 | DELETE | /api/reviews/:reviewId | Oman arvostelun poisto | kyllä |
 | POST | /api/groups | Ryhmän luonti, luoja tulee ylläpitäjäksi | kyllä |

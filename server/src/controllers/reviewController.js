@@ -132,11 +132,11 @@ export async function getMovieReviews(req, res) {
       });
     }
 
-    return res.status(200).json(groupReviews);
+    return res.status(200).json({ reviews: groupReviews });
   }
 
   const reviews = await getPublicReviews(Number(id));
-  return res.status(200).json(reviews);
+  return res.status(200).json({ reviews });
 }
 
 // Poistetaan oma arvostelu
