@@ -115,6 +115,7 @@ describe('ryhmän arvostelut (reviews.group_id)', () => {
     const res = await request(app).get(`/api/reviews/${movieId}`);
 
     expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.reviews)).toBe(true);
     expect(JSON.stringify(res.body)).toContain(publicText);
     expect(JSON.stringify(res.body)).not.toContain(groupText);
   });
@@ -135,6 +136,7 @@ describe('ryhmän arvostelut (reviews.group_id)', () => {
     const res = await a.get(`/api/reviews/${movieId}?groupId=${groupId}`);
 
     expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.reviews)).toBe(true);
     expect(JSON.stringify(res.body)).toContain(groupText);
     expect(JSON.stringify(res.body)).not.toContain(publicText);
   });
