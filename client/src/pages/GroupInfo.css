@@ -165,11 +165,6 @@
     transition: var(--transition-normal);
 }
 
-.group-list:hover {
-    box-shadow: var(--card-hover-shadow);
-    transform: var(--hover-lift);
-}
-
 .group-list h3 {
     margin: 0;
 }
