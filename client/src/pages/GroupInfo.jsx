@@ -59,6 +59,25 @@ export default function GroupInfo() {
         }
     }
 
+    // Elokuvan poistaminen ryhmälistalta
+    const removeGroupListMovie = async (listId, movieId) => {
+        try {
+            await api(`/lists/${listId}/movies/${movieId}`, {
+                method: 'DELETE'
+            });
+
+            // Päivitetään näkymä ilman sivun uudelleenlatausta
+            setListMovies(prev => ({
+                ...prev,
+                [listId]: prev[listId].filter(movie => movie.id !== movieId)
+            }));
+
+        } catch (error) {
+            console.error('Elokuvan poistaminen epäonnistui:', error);
+            alert(error.message);
+        }
+    };
+
     useEffect(() => {
  
         async function GroupsInfo(){
@@ -333,18 +352,24 @@ return (
                                 ) : (
 
                                     <ul className="group-list-movies">
-
                                         {listMovies[list.id].map(movie => (
+                                            <li key={movie.id}>
+                                                <span onClick={() => navigate(`/movies/${movie.id}`)}>
+                                                    {movie.title}
+                                                </span>
 
-                                            <li
-                                                key={movie.id}
-                                                onClick={() => navigate(`/movies/${movie.id}`)}
-                                            >
-                                                {movie.title}
+                                                <button
+                                                    type="button"
+                                                    onClick={(event) => {
+                                                        event.preventDefault();
+                                                        event.stopPropagation();
+                                                        removeGroupListMovie(list.id, movie.id);
+                                                    }}
+                                                >
+                                                    Poista
+                                                </button>
                                             </li>
-
                                         ))}
-
                                     </ul>
 
                                 )}
