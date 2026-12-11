@@ -10,7 +10,7 @@ export default function MovieCard({movie, isLoggedIn, userId, userLists = [], gr
 
     // Näytetään vain käyttäjän omistamat listat
     const allowedUserLists = userLists.filter(
-        list => String(list.user_id) === String(userId)
+        list => userId != null && String(list.user_id) === String(userId)
     );
 
     // Ryhmälistat tulevat jo palvelimelta jäsenyyden perusteella
