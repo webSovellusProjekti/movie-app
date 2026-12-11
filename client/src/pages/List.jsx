@@ -216,15 +216,17 @@ return (
                                         {movie.title}
                                     </span>
 
-                                    <button 
-                                        type="button"
-                                        onClick={(movies) => {
-                                        movies.preventDefault();
-                                        movies.stopPropagation();
-                                        removeMovieList(list.id, movie.id);
-                                    }}>
-                                        Poista
-                                    </button>
+                                    {String(list.user_id) === String(user.id) && (
+                                        <button 
+                                            type="button"
+                                            onClick={(movies) => {
+                                            movies.preventDefault();
+                                            movies.stopPropagation();
+                                            removeMovieList(list.id, movie.id);
+                                        }}>
+                                            Poista
+                                        </button>
+                                    )}
                                 </div>
                             ))
                         )}
@@ -238,9 +240,11 @@ return (
                             Jaa lista
                         </button>
                         
-                        <button onClick={() => deleteList(list.id)}>
-                            Poista lista
-                        </button>
+                        {String(list.user_id) === String(user.id) && (
+                            <button onClick={() => deleteList(list.id)}>
+                                Poista lista
+                            </button>
+                        )}
                     </div>
                 </div>
             ))
