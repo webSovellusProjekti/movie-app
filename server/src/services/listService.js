@@ -60,8 +60,7 @@ export async function movieAddition({ listId, movieId, userId }) {
              FROM lists
              WHERE lists.id = $1
              AND (
-                lists.visibility = 'public'
-                OR lists.user_id = $2
+                lists.user_id = $2
                 OR EXISTS (
                     SELECT 1
                     FROM group_members

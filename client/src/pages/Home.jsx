@@ -288,6 +288,7 @@ return (
                 key={movie.id} 
                 movie={movie}
                 isLoggedIn={!!user}
+                userId={user.id}
                 onSelectList={saveMovieToList}
                 userLists={userLists}
                 groupLists={groupLists}

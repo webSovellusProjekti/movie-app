@@ -2,12 +2,22 @@ import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import './MovieCard.css'
 
-export default function MovieCard({movie, isLoggedIn, userLists = [], groupLists = [], onSelectList, isLink = true, success, alreadyAdded = false }) {
+export default function MovieCard({movie, isLoggedIn, userId, userLists = [], groupLists = [], onSelectList, isLink = true, success, alreadyAdded = false }) {
     //Katsotaan elokuvanm url osite ja jos ei löydy niin arvoksi null
     const posterUrl = movie.poster_path 
     ? `https://image.tmdb.org/t/p/w500${movie.poster_path}` 
     : null;
 
+    // Näytetään vain käyttäjän omistamat listat
+    const allowedUserLists = userLists.filter(
+        list => String(list.user_id) === String(userId)
+    );
+
+    // Ryhmälistat tulevat jo palvelimelta jäsenyyden perusteella
+    const allowedGroupLists = groupLists;
+
+    const hasAvailableLists = allowedUserLists.length > 0 || allowedGroupLists.length > 0;
+        
     // Pudotusvalikon avaaminen ja sulkeminen
     const [showLists, setShowLists] = useState(false);
 
@@ -48,53 +58,61 @@ return (
                     Lisää listalle
                 </button>
 
+                
                 {showLists && (
                     <>
-                    
-                    <select
-                        defaultValue=""
-                        onChange={(e) => {
-                            if (e.target.value) {
-                                onSelectList(movie, e.target.value);
-                                setShowLists(false);
-                            }
-                        }}
-                    >
-                        <option value="" disabled>Käyttäjän listat</option>
-                        
-                        <optgroup label="Käyttäjän listat">
-                        {userLists.map((list) => (
-                            <option key={`user-${list.id}`}
-                                value={list.id}>
-                               {list.name}
-                            </option>
-                        ))}
-                        </optgroup>
-                    </select>
-                
+                        {hasAvailableLists ? (
+                            <>
+                                {allowedUserLists.length > 0 && (
+                                    <select
+                                        defaultValue=""
+                                        onChange={(e) => {
+                                            if (e.target.value) {
+                                                onSelectList(movie, e.target.value);
+                                                setShowLists(false);
+                                            }
+                                        }}
+                                    >
+                                        <option value="" disabled>
+                                            Käyttäjän listat
+                                        </option>
 
-                    <select
-                        defaultValue=""
-                        onChange={(e) => {
-                            if (e.target.value) {
-                                onSelectList(movie, e.target.value);
-                                setShowLists(false);
-                            }
-                        }}
-                    >
-                        <option value="" disabled>Ryhmien listat</option>
-                        
-                        <optgroup label="Ryhmien listat">
-                        {groupLists.map((list) => (
-                            <option key={`group-${list.id}`} 
-                                value={list.id}>
-                                {list.group_name} - {list.name}
-                            </option>
-                        ))}
-                        </optgroup>
-                    </select>
-                </>
-            )}
+                                        {allowedUserLists.map((list) => (
+                                            <option key={`user-${list.id}`} value={list.id}>
+                                                {list.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                )}
+
+                                {allowedGroupLists.length > 0 && (
+                                    <select
+                                        defaultValue=""
+                                        onChange={(e) => {
+                                            if (e.target.value) {
+                                                onSelectList(movie, e.target.value);
+                                                setShowLists(false);
+                                            }
+                                        }}
+                                    >
+                                        <option value="" disabled>
+                                            Ryhmien listat
+                                        </option>
+
+                                        {allowedGroupLists.map((list) => (
+                                            <option key={`group-${list.id}`} value={list.id}>
+                                                {list.group_name} - {list.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                )}
+                            </>
+                        ) : (
+                            <p>Sinulla ei ole listoja, joihin voit lisätä elokuvia.</p>
+                        )}
+                    </>
+                )}
+
 
             {success && (
                 <p className="success-message">
