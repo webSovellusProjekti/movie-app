@@ -37,7 +37,8 @@ export async function getUserLists(userId) {
     const result = await pool.query(
         `SELECT *
          FROM lists
-         WHERE user_id = $1
+         WHERE visibility = 'public'
+         OR user_id = $1
          ORDER BY created_at DESC`,
         [userId]
     );
@@ -54,7 +55,7 @@ export async function movieAddition({ listId, movieId, userId }) {
 
         // Tarkistetaan, että lista kuuluu käyttäjälle
         // tai ryhmälle, jonka jäsen käyttäjä on
-        const listResult = await client.query(
+        const listResult = await pool.query(
             `SELECT id
              FROM lists
              WHERE lists.id = $1
@@ -133,7 +134,8 @@ export async function getListMovies({ listId, userId }) {
          FROM lists
          WHERE lists.id = $1
          AND (
-            lists.user_id = $2
+            lists.visibility = 'public'
+            OR lists.user_id = $2
             OR EXISTS (
                 SELECT 1
                 FROM group_members
@@ -222,7 +224,8 @@ export async function getList(listId) {
   const listResult = await pool.query(
     `SELECT id, name, description, type, visibility, user_id
      FROM lists
-     WHERE id = $1`,
+     WHERE id = $1
+     AND visibility = 'public'`,
     [listId]
   );
 
@@ -266,6 +269,14 @@ export async function movieDelete({ listId, movieId, userId = null }) {
     // Yksityiseltä listalta saa poistaa vain omistaja
     if (
         list.visibility === 'private' &&
+        String(list.user_id) !== String(userId)
+    ) {
+        return { forbidden: true };
+    }
+
+    // Julkiselta listalta saa poistaa elokuvia vain omistaja
+    if (
+        list.visibility === 'public' &&
         String(list.user_id) !== String(userId)
     ) {
         return { forbidden: true };
