@@ -268,15 +268,16 @@ return (
                     <p>{list.description}</p>
 
                     <h6>Listan elokuvat</h6>
-
+                    <div>
                         {(listMovies[list.id] ?? []).length === 0 ? (
                             <p>Listalla ei ole vielä elokuvia.</p>
                         ) : (
                             listMovies[list.id].map(movie => (
-                                <p
-                                    key={movie.id}
-                                    onClick={() => navigate(`/movies/${movie.id}`)}>
-                                    {movie.title}
+                                <div className="list-movie"
+                                    key={movie.id}>
+                                    <span onClick={() => navigate(`/movies/${movie.id}`)}>
+                                        {movie.title}
+                                    </span>
 
                                     <button 
                                         type="button"
@@ -288,9 +289,10 @@ return (
                                         Poista
                                     </button>
                                     
-                                </p>
+                                </div>
                             ))
                         )}
+                    </div>
 
                         <div className="buttons">
                             <button onClick={() => shareList(list.id)}>
@@ -302,10 +304,10 @@ return (
                             </button>
                         </div>
 
-                    </div>
-                ))
-            )}
-            </div>
+                </div>
+            ))
+        )}
+        </div>
 
     </div>
         <NewList onListCreated={fetchLists}/>

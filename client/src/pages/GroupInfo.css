@@ -178,21 +178,18 @@
 .group-list-movies {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--spacing-medium);
     margin: 0;
-    padding-left: 1.5rem;
+    padding-left: 0.5rem;
 }
 
 .group-list-movies li {
-    width: fit-content;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     cursor: pointer;
-    transition: var(--transition-normal);
+    gap: 0.5rem;
 }
-
-.group-list-movies li:hover {
-    text-decoration: underline;
-}
-
 
 /* Sivun alareunan painikkeet */
 .group-page-actions {

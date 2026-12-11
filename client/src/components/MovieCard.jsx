@@ -41,8 +41,10 @@ return (
 
                 <button
                     type="button"
+                    className='add-to-list-button'
                     onClick={() => setShowLists(!showLists)}
                 >
+                    <span className='add-icon'>+</span>
                     Lisää listalle
                 </button>
 

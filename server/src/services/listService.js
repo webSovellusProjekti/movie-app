@@ -251,7 +251,7 @@ export async function movieDelete({ listId, movieId, userId = null }) {
 
     // Haetaan listan tiedot
     const listResult = await pool.query(
-        `SELECT id, visibility, user_id
+        `SELECT id, visibility, user_id, group_id
          FROM lists
          WHERE id = $1`,
         [listId]
@@ -271,9 +271,28 @@ export async function movieDelete({ listId, movieId, userId = null }) {
         return { forbidden: true };
     }
 
-    // Ryhmän listoja ei käsitellä tässä toiminnossa
-    if (list.visibility !== 'public' && list.visibility !== 'private') {
-        return { forbidden: true };
+    // Ryhmälistalta saa poistaa vain ryhmän jäsen
+    if (list.visibility === 'group') {
+        const memberResult = await pool.query(
+            `SELECT 1
+            FROM group_members
+            WHERE group_id = $1
+            AND user_id = $2`,
+            [list.group_id, userId]
+        );
+
+        if (memberResult.rows.length === 0) {
+            return { forbidden: true };
+        }
+    }
+
+    // Dallitaan vain tunnetut listatyypit
+    if (
+        list.visibility !== 'public' &&
+        list.visibility !== 'private' &&
+        list.visibility !== 'group'
+    ) {
+        return { forbidden: true }; 
     }
 
     // Poistetaan elokuva listalta TMDB-tunnisteen perusteella
