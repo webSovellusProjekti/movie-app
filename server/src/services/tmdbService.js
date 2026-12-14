@@ -9,6 +9,20 @@ export class UpstreamError extends Error {
   }
 }
 
+const PAGE_SIZE = 20; // TMDB API:n oletussivukoko
+
+// Jakaa valmiin elokuvalistan sivuihin (sama sivukoko kuin TMDB:llä)
+function paginate(movies, page) {
+  const totalPages = Math.max(1, Math.ceil(movies.length / PAGE_SIZE));
+  const start = (page - 1) * PAGE_SIZE;
+
+  return {
+    movies: movies.slice(start, start + PAGE_SIZE),
+    page,
+    totalPages
+  };
+}
+
 // Hakee suosituimmat elokuvat TMDB API:sta
 export async function getPopularMovies() {
   const apiKey = process.env.VITE_TMDB_API_KEY;
@@ -34,7 +48,7 @@ export async function getPopularMovies() {
 }
 
 // Hakee elokuvia nimen perusteella TMDB API:sta
-export async function searchMovies(query, year) {
+export async function searchMovies(query, year, page = 1) {
   const apiKey = process.env.VITE_TMDB_API_KEY;
 
   if (!apiKey) {
@@ -44,7 +58,8 @@ export async function searchMovies(query, year) {
   const params = new URLSearchParams({
     api_key: apiKey,
     query,
-    language: 'fi-FI'
+    language: 'fi-FI',
+    page: String(page)
   });
 
   if (year) {
@@ -67,7 +82,7 @@ export async function searchMovies(query, year) {
     )
   }
 
-  return movies;
+  return { movies, page, totalPages: data.total_pages ?? 1 };
 }
 
 // Hakee yhden elokuvan iedot ja näyttelijät TMDB API:sta
@@ -98,7 +113,7 @@ export async function getMovieDetails(id) {
 }
 
 // Hakee elokuvia näyttelijän nimellä: ensin henkilö, sitten elokuvat
-export async function searchMoviesByActor(name, year) {
+export async function searchMoviesByActor(name, year, page = 1) {
   const apiKey = process.env.VITE_TMDB_API_KEY;
 
   if (!apiKey) {
@@ -149,7 +164,7 @@ export async function searchMoviesByActor(name, year) {
     .slice(0, 20);
 
   if (matchingPeople.length === 0) {
-    return [];
+    return paginate([], page);
   }
 
   // 2. Haetaan henkilön elokuvat
@@ -178,7 +193,7 @@ export async function searchMoviesByActor(name, year) {
         !year || movie.release_date?.startsWith(String(year))
       )
       .sort((a, b) =>
-      (b.primary_date ?? '').localeCompare(a.release_date)
+      (b.release_date ?? '').localeCompare(a.release_date ?? '')
     );
 
     // Lisätään elokuvat tuloksiin, tarkistetaan ettei ole kahdesti
@@ -190,11 +205,11 @@ export async function searchMoviesByActor(name, year) {
     }
   }
 
-  return allMovies;
+  return paginate(allMovies, page);
 }
 
 // Hakee elokuvia ohjaajan nimellä: ensin henkilö, sitten hänen ohjatut elokuvat
-export async function searchMoviesByDirector(name, year) {
+export async function searchMoviesByDirector(name, year, page = 1) {
   const apiKey = process.env.VITE_TMDB_API_KEY;
 
   if (!apiKey) {
@@ -227,7 +242,7 @@ export async function searchMoviesByDirector(name, year) {
     personParams.set('page', String(page));
 
     const response = await fetch(
-      `${TMDB_BASE_URL}/search/person?${personParams}`
+      `${TMDB_BASE_URL}/sLoppuesityksetearch/person?${personParams}`
     );
 
     if (!response.ok) {
@@ -247,7 +262,7 @@ export async function searchMoviesByDirector(name, year) {
     .slice(0, 20);
 
   if (matchingPeople.length === 0) {
-    return [];
+    return paginate([], page);
   }
 
   // 2. Haetaan henkilön elokuvat ja suodatetaan ne, joissa hän on ohjaaja
@@ -284,12 +299,12 @@ export async function searchMoviesByDirector(name, year) {
     }
   }
 
-  return allMovies;
+  return paginate(allMovies, page);
 }
 
 
 // Hakee elokuvan lajin (genre-tunnisteen) ja valinnaisen vuoden perusteella
-export async function searchMoviesByGenre(genreName, year) {
+export async function searchMoviesByGenre(genreName, year, page = 1) {
   const apiKey = process.env.VITE_TMDB_API_KEY;
 
   if (!apiKey) {
@@ -306,14 +321,15 @@ export async function searchMoviesByGenre(genreName, year) {
 
   // Jos hakusana ei vastaa mitään lajityyppiä, palautetaan tyhjä lista
   if (!genre) {
-    return [];
+    return { movies: [], page, totalPages: 1 };
   }
 
   const params = new URLSearchParams({
     api_key: apiKey,
     with_genres: String(genre.id),
     sort_by: 'popularity.desc',
-    language: 'fi-FI'
+    language: 'fi-FI',
+    page: String(page)
   });
 
   if (year) {
@@ -327,11 +343,16 @@ export async function searchMoviesByGenre(genreName, year) {
   }
 
   const data = await response.json();
-  return data.results ?? [];
+
+  return {
+    movies: data.results ?? [],
+    page,
+    totalPages: data.total_pages ?? 1
+    };
 }
 
 // Hakee elokuvia pelkän vuoden perusteella
-export async function searchMoviesByYear(year) {
+export async function searchMoviesByYear(year, page = 1) {
   const apiKey = process.env.VITE_TMDB_API_KEY;
 
   if (!apiKey) {
@@ -342,7 +363,8 @@ export async function searchMoviesByYear(year) {
     api_key: apiKey,
     primary_release_year: String(year),
     sort_by: 'popularity.desc',
-    language: 'fi-FI'
+    language: 'fi-FI',
+    page: String(page)
   });
 
   const response = await fetch(`${TMDB_BASE_URL}/discover/movie?${params}`);
@@ -352,7 +374,12 @@ export async function searchMoviesByYear(year) {
   }
 
   const data = await response.json();
-  return data.results ?? [];
+
+  return {
+    movies: data.results ?? [],
+    page,
+    totalPages: data.total_pages ?? 1
+    };
 }
 
 // Hakee elokuvalajien listan (tunniste ja nimi)

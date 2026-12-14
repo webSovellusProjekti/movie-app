@@ -9,18 +9,18 @@ export async function popularMovies(req, res) {
   return res.status(200).json({ movies });
 }
 
-// Hakee elokuvia: yksi pääehto (q, actor, director tai genre) ja valinnainen year
+// Hakee elokuvia: yksi pääehto (q, actor, director tai genre), valinnainen year ja page
 export async function search(req, res) {
-  const { q, actor, director, genre, year } = req.query;
+  const { q, actor, director, genre, year, page } = req.query;
   console.log('MOVIE SEARCH:', req.query);
 
   const isText = (value) => typeof value === 'string' && value.trim() !== '';
 
   const conditions = [
-    { value: q, run: (v, y) => searchMovies(v, y) },
-    { value: actor, run: (v, y) => searchMoviesByActor(v, y) },
-    { value: director, run: (v, y) => searchMoviesByDirector(v, y) },
-    { value: genre, run: (v, y) => searchMoviesByGenre(v, y) }
+    { value: q, run: (v, y, p) => searchMovies(v, y, p) },
+    { value: actor, run: (v, y, p) => searchMoviesByActor(v, y, p) },
+    { value: director, run: (v, y, p) => searchMoviesByDirector(v, y, p) },
+    { value: genre, run: (v, y, p) => searchMoviesByGenre(v, y, p) }
   ].filter((c) => isText(c.value));
 
   // Tarkistetaan, ettei käytössä ole useampaa hakuehtoa
@@ -55,22 +55,38 @@ export async function search(req, res) {
     yearValue = year;
   }
 
+  // Tarkistetaan sivunumero (TMDB sallii sivut 1-500)
+  let pageValue = 1;
+
+  if (page !== undefined) {
+    if (
+      typeof page !== 'string' ||
+      !/^\d{1,3}$/.test(page) ||
+      Number(page) < 1 ||
+      Number(page) > 500
+    ) {
+      return res.status(400).json({ error: 'Virheellinen sivunumero.' });
+    }
+
+    pageValue = Number(page);
+  }
+
   // Jos hakusanaa ei ole, haetaan pelkän vuoden perusteella
   if (conditions.length === 0) {
     if (!yearValue) {
       return res.status(400).json({ error: 'Hakusana tai vuosi puuttuu.' });
     }
 
-    const movies = await searchMoviesByYear(yearValue);
-    return res.status(200).json({ movies });
+    const result = await searchMoviesByYear(yearValue, pageValue);
+    return res.status(200).json(result);
   }
 
   // Suoritetaan varsinainen hakusana + mahdollinen vuosirajaus
   const { value, run } = conditions[0];
 
-  const movies = await run(value.trim(), yearValue);
+  const result = await run(value.trim(), yearValue, pageValue);
 
-  return res.status(200).json({ movies });
+  return res.status(200).json(result);
 }
 
 // Hakee elokuvalajit
@@ -80,7 +96,7 @@ export async function genres(req, res) {
   return res.status(200).json({ genres: list });
 }
 
-// Hakee yhden elokuvan teidot ja näyttelijät TMDB API:sta ja palauttaa ne JSON-muodossa
+// Hakee yhden elokuvan tiedot ja näyttelijät TMDB API:sta ja palauttaa ne JSON-muodossa
 export async function movieDetails(req, res) {
   const { id } = req.params;
 
@@ -101,4 +117,3 @@ export async function movieDetails(req, res) {
 
   return res.status(200).json({ movie });
 }
-
