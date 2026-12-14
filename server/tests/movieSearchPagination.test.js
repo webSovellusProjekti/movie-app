@@ -162,4 +162,61 @@ describe('elokuvahaun sivutus', () => {
 
     expect(res.body.movies.map((movie) => movie.id)).toEqual([2, 3, 1]);
   });
+
+
+  it.each(['actor', 'director'])(
+    '%s-haku hakee henkilöhaun kaikki sivut oikeasta osoitteesta',
+    async (type) => {
+      const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+        const u = new URL(String(url));
+
+        if (u.pathname === '/3/search/person') {
+          const page = u.searchParams.get('page');
+
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              results: [{ id: Number(page), name: `Keanu ${page}`, popularity: 10 }],
+              total_pages: 2
+            })
+          };
+        }
+
+        if (/^\/3\/person\/\d+\/movie_credits$/.test(u.pathname)) {
+          return { ok: true, status: 200, json: async () => ({ cast: [], crew: [] }) };
+        }
+
+        // Tuntematon osoite: TMDB vastaa 404
+        return { ok: false, status: 404, json: async () => ({}) };
+      });
+
+      await request(app).get(`/api/movies/search?${type}=keanu`).expect(200);
+
+      const pages = calledUrls(spy)
+        .filter((u) => u.pathname === '/3/search/person')
+        .map((u) => u.searchParams.get('page'));
+
+      expect(pages).toEqual(['1', '2']);
+    }
+  );
+
+  it('nimihaku vuodella palauttaa samat kentät ja suodattaa vuoden mukaan', async () => {
+    mockTmdb(() => ({
+      results: [
+        { id: 1, title: 'Matrix', release_date: '1999-03-31' },
+        { id: 2, title: 'Matrix Reloaded', release_date: '2003-05-15' }
+      ],
+      total_pages: 4
+    }));
+
+    const res = await request(app)
+      .get('/api/movies/search?q=matrix&year=1999&page=2')
+      .expect(200);
+
+    expect(Array.isArray(res.body.movies)).toBe(true);
+    expect(res.body.movies.map((movie) => movie.id)).toEqual([1]);
+    expect(res.body.page).toBe(2);
+    expect(res.body.totalPages).toBe(4);
+  });
 });
