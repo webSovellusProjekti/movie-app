@@ -8,7 +8,7 @@ import { useAuth } from '../context/AuthProvider' //Kirjautuneen tarkistukseen
 export default function Home() {
   //Tuodaan elokuvien tiedot, yksi kerrallaan
   const [searchTerm, setSearchTerm] = useState('')
-  
+
   // Valittu hakutyyppi
   const [selectedType, setSelectedType] = useState('all')
 
@@ -28,28 +28,21 @@ export default function Home() {
   const [movies, setMovies] = useState([])
 
   //Sivun vaihto (20 elokuvaa per sivu)
-  const [currentPage, setCurrentPage] = useState(1)
-  const moviesPerPage = 20
-
-  const indexOfLastMovie = currentPage * moviesPerPage
-  const indexOfFirstMovie = indexOfLastMovie - moviesPerPage
-
-  const currentMovies = movies.slice(indexOfFirstMovie, indexOfLastMovie)
-
-  const totalPages = Math.ceil(movies.length / moviesPerPage)
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   // Käyttäjän omat listat
   const [userLists, setUserLists] = useState([])
 
   // Ryhmien listat
   const [groupLists, setGroupLists] = useState([]);
-  
+
   //Tarkistetaan kirjautuminen
   const { user } = useAuth();
 
   // Onnistuneesta elokuvan lisäämisestä listalle
   const [successMovieId, setSuccessMovieId] = useState(null);
-  
+
   // Onko elokuva jo listalla
   const [alreadyAddedMovieId, setAlreadyAddedMovieId] = useState(null);
 
@@ -60,16 +53,19 @@ export default function Home() {
     const data = await api('/movies/popular');
     //Sijoitetaan tieto movies tilaan. (epäonnistuessa ??[] = Jos data.movies on null/undefined, asetetaan tilalle tyhjä taulukko [])
     setMovies(data.movies ?? [])
+    // Suosittujen elokuvien lista on yksi sivu
+    setTotalPages(1)
     }
     //Virhetilanteessa tulee tyhjä taulukko
     catch (error) {
       console.error('Elokuvien hakeminen epäonnistui:', error)
       setMovies([])
+      setTotalPages(1)
     }
   }
 
   //Hakusana toiminto backendin kautta
-  async function searchMovies() {
+  async function searchMovies(page = 1) {
     const search = searchTerm.trim();
     const year = selectedYear;
 
@@ -84,14 +80,16 @@ export default function Home() {
 
     try {
         // Muodostetaan hakupyynnön parametrit
-        const params = new URLSearchParams();
+      const params = new URLSearchParams();
+      params.set('page', page);
 
         // Jos hakusana on tyhjä, haetaan pelkän vuoden perusteella
         if (!search) {
           params.set('year', year);
           const data = await api(`/movies/search?${params}`)
           setMovies(data.movies ?? [])
-          setCurrentPage(1)
+          setTotalPages(data.totalPages ?? 1)
+          setCurrentPage(page)
           return
         }
 
@@ -108,14 +106,15 @@ export default function Home() {
         // Jos valitaan kaikki hakutyypit, suoritetaan neljä hakua
         if (selectedType === 'all') {
           const yearQuery = year ? `&year=${year}` : '';
+          const pageQuery = `&page=${page}`;
           const encodedSearch = encodeURIComponent(search)
 
           // Haetaan elokuvat elokuvan nimellä ja näyttelijän nimellä
           const conditions = await Promise.all([
-            api(`/movies/search?q=${encodedSearch}${yearQuery}`),
-            api(`/movies/search?actor=${encodedSearch}${yearQuery}`),
-            api(`/movies/search?director=${encodedSearch}${yearQuery}`),
-            api(`/movies/search?genre=${encodedSearch}${yearQuery}`)
+            api(`/movies/search?q=${encodedSearch}${yearQuery}${pageQuery}`),
+            api(`/movies/search?actor=${encodedSearch}${yearQuery}${pageQuery}`),
+            api(`/movies/search?director=${encodedSearch}${yearQuery}${pageQuery}`),
+            api(`/movies/search?genre=${encodedSearch}${yearQuery}${pageQuery}`)
           ])
 
         // Poistetaan mahdolliset päällekkäiset elokuvat ID:n perusteella
@@ -124,17 +123,21 @@ export default function Home() {
         ]
 
         setMovies(uniqueMovies)
+        // Sivuja on yhtä monta kuin pisimmässä neljästä hausta
+        setTotalPages(Math.max(1, ...conditions.map(result => result.totalPages ?? 1)))
       } else {
         // Suoritetaan vain valitun hakutyypin mukainen haku
         const data = await api(`/movies/search?${params}`);
         setMovies(data.movies ?? []);
+        setTotalPages(data.totalPages ?? 1);
       }
 
-      setCurrentPage(1);
+      setCurrentPage(page);
 
     } catch (error) { //Virhetilanteessa tulee tyhjä
         console.error('Elokuvien haku epäonnistui:', error)
         setMovies([])
+        setTotalPages(1)
         setCurrentPage(1)
   }
 }
@@ -142,7 +145,7 @@ export default function Home() {
   // Haetaan suosituimmat elokuvat sivun latautuessa
   useEffect(() => {
     fetchMovies();
-    }, []); 
+    }, []);
 
   // Haetaan käyttäjän omat listat
   useEffect(() => {
@@ -150,7 +153,7 @@ export default function Home() {
     setUserLists([]);
     return;
     }
-  
+
     async function fetchUserLists() {
       try {
         const data = await api('/lists');
@@ -160,7 +163,7 @@ export default function Home() {
         setUserLists([]);
       }
     }
-  
+
     fetchUserLists();
     }, [user]);
 
@@ -248,7 +251,7 @@ return (
           // Tallennetaan hakusana searchTerm tilaan
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-        
+
         {/* Hakutyyppi valikko */}
         <select
           value={selectedType}
@@ -277,15 +280,15 @@ return (
 
           <button type="submit">Hae</button>
       </form>
-        
-          {/* Haetaan elokuvien tiedot movieCardista ja näytetään valikko listoille */}  
+
+          {/* Haetaan elokuvien tiedot movieCardista ja näytetään valikko listoille */}
           {movies.length === 0 ? (
             <p className="no-results">Ei haku tuloksia</p>
           ) : (
             <div className="movies-container">
-              {currentMovies.map((movie) => (  
-                <MovieCard 
-                key={movie.id} 
+              {movies.map((movie) => (
+                <MovieCard
+                key={movie.id}
                 movie={movie}
                 isLoggedIn={!!user}
                 userId={user?.id}
@@ -304,7 +307,7 @@ return (
 
             <button
               onClick={() => {
-                setCurrentPage(currentPage - 1)
+                searchMovies(currentPage - 1)
                 window.scrollTo({
                   top: 0,
                   behavior: 'smooth'
@@ -321,7 +324,7 @@ return (
 
             <button
               onClick={() => {
-                setCurrentPage(currentPage + 1)
+                searchMovies(currentPage + 1)
                 window.scrollTo({
                   top: 0,
                   behavior: 'smooth'
