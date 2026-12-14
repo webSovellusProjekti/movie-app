@@ -1,6 +1,5 @@
 .Greate-container {
     display: block;
-    width: 100%;
     box-sizing: border-box;
     background-color: var(--color-surface);
     border: var(--card-border);
