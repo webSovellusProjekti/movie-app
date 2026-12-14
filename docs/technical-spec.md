@@ -56,7 +56,7 @@ Istuntotaulu `user_sessions` on mukana `schema.sql`-tiedostossa. Lisäksi `conne
 | POST | /api/auth/logout | Uloskirjautuminen | kyllä |
 | DELETE | /api/auth/account | Käyttäjätilin poisto | kyllä |
 | GET | /api/movies/popular | Suositut elokuvat (TMDB) | ei |
-| GET | /api/movies/search | Elokuvahaku (TMDB). Yksi pääehto: q (nimi), actor, director tai genre (lajin tunniste). Valinnainen year (q ja genre) | ei |
+| GET | /api/movies/search | Elokuvahaku (TMDB). Yksi pääehto: q (nimi), actor, director tai genre (lajin tunniste). Valinnaiset year (q ja genre) ja page (1-500, oletus 1). Vastaus: { movies, page, totalPages }. Nimi-, laji- ja vuosihaun sivutus tulee TMDB:ltä (20 elokuvaa/sivu), näyttelijä- ja ohjaajahaun tulokset palvelin jakaa itse 20 elokuvan sivuihin | ei |
 | GET | /api/movies/genres | Elokuvalajit (TMDB) | ei |
 | GET | /api/movies/:id | Elokuvan tiedot ja näyttelijät (TMDB) | ei |
 | POST | /api/reviews/:id | Arvostelun julkaisu elokuvalle. Rungon valinnainen groupId tekee siitä ryhmän arvostelun (vain jäsen, muuten 404) | kyllä |
