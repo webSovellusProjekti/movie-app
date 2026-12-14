@@ -73,13 +73,13 @@ export async function searchMovies(query, year, page = 1) {
   }
 
   const data = await response.json();
-  const movies = data.results ?? [];
+  let movies = data.results ?? [];
 
   // Jos vuosi on valittu, palautetaan vain kyseisen vuoden elokuvat
   if (year) {
-    return movies.filter(movie =>
+    movies = movies.filter(movie =>
       movie.release_date?.startsWith(String(year))
-    )
+    );
   }
 
   return { movies, page, totalPages: data.total_pages ?? 1 };
@@ -242,7 +242,7 @@ export async function searchMoviesByDirector(name, year, page = 1) {
     personParams.set('page', String(page));
 
     const response = await fetch(
-      `${TMDB_BASE_URL}/sLoppuesityksetearch/person?${personParams}`
+      `${TMDB_BASE_URL}/search/person?${personParams}`
     );
 
     if (!response.ok) {
